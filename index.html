@@ -255,8 +255,8 @@ hr.div{border:none;border-top:1px solid var(--bdr);margin:14px 0;}
   <h2 class="ob-title" id="pw-title" style="margin-top:18px;">Assinatura não encontrada</h2>
   <p class="ob-desc" style="margin-bottom:6px;" id="pw-desc">Não encontramos uma assinatura ativa para este e-mail.</p>
   <p style="font-size:.85rem;opacity:.9;margin-bottom:18px;">Conta: <b id="pw-email"></b></p>
-  <div class="ob-infobox"><h3>MounFit · R$ 29,90/mês</h3><p>Meta de proteína, controle de água, evolução do peso e lembrete da dose do Mounjaro. Cancele quando quiser.</p></div>
-  <div class="ob-infobox"><h3>Já assinou?</h3><p>Use exatamente o mesmo e-mail da compra. A liberação acontece em até um minuto depois do pagamento aprovado.</p></div>
+  <div class="ob-infobox" id="pw-offer"><h3>MounFit · R$ 29,90/mês</h3><p>Meta de proteína, controle de água, evolução do peso e lembrete da dose do Mounjaro. Cancele quando quiser.</p></div>
+  <div class="ob-infobox"><h3>Já assinou?</h3><p id="pw-hint">Use exatamente o mesmo e-mail da compra. A liberação acontece em até um minuto depois do pagamento aprovado.</p></div>
   <div class="gate-msg" id="pw-msg" role="status"></div>
   <div class="ob-actions">
     <a class="btn-p" id="pw-buy" href="#" target="_blank" rel="noopener">Assinar agora</a>
@@ -705,6 +705,14 @@ const SUPABASE_URL='https://wdsvsfcicgicjjgwogda.supabase.co';
 const SUPABASE_KEY='sb_publishable_vjnDDCk690_V0fKP1k_pSg_bG4b9-XQ'; // chave publica, segura no navegador
 const CHECKOUT_URL=''; // link de pagamento da Cakto
 const APP_URL=location.origin+location.pathname.replace(/index\.html$/,'');
+// Versao da Play Store (aberta com ?app=android): por regra do Google, nao mostra
+// preco nem botao de compra externa. Fica gravado no aparelho para as proximas aberturas.
+const STORE_MODE=(()=>{
+  try{
+    if(new URLSearchParams(location.search).get('app')==='android'||document.referrer.startsWith('android-app://'))localStorage.setItem('mf_store_mode','android');
+    return localStorage.getItem('mf_store_mode')||'';
+  }catch(e){return '';}
+})();
 
 let currentUser=null, authMode='login', recovering=false, accessRow=null;
 // Le o retorno dos links de e-mail antes do cliente Supabase limpar o endereco.
@@ -851,12 +859,17 @@ function showPaywall(row,offline){
   let desc='Não encontramos uma assinatura ativa para este e-mail.';
   if(offline&&!row){title='Sem conexão';desc='Conecte-se à internet para verificarmos sua assinatura.';}
   else if(row&&row.status==='revoked'){title='Acesso encerrado';desc='O pagamento desta assinatura foi estornado.';}
-  else if(row){title='Sua assinatura venceu';desc='Renove para continuar usando o MounFit. Seus registros continuam salvos neste aparelho.';}
+  else if(row){title='Sua assinatura venceu';desc=STORE_MODE?'Seus registros continuam salvos neste aparelho.':'Renove para continuar usando o MounFit. Seus registros continuam salvos neste aparelho.';}
   document.getElementById('pw-title').textContent=title;
   document.getElementById('pw-desc').textContent=desc;
   const buy=document.getElementById('pw-buy');
   buy.style.display='none';
-  loadCheckoutUrl().then(u=>{if(u){buy.href=u;buy.style.display='block';}});
+  document.getElementById('pw-offer').style.display=STORE_MODE?'none':'block';
+  if(STORE_MODE){
+    document.getElementById('pw-hint').textContent='Este app é para assinantes do MounFit. Entre com o mesmo e-mail da sua assinatura. Se você acabou de assinar, a liberação acontece em até um minuto.';
+  }else{
+    loadCheckoutUrl().then(u=>{if(u){buy.href=u;buy.style.display='block';}});
+  }
   gateMsg('pw-msg','');
   showGate('gate-paywall');
 }
