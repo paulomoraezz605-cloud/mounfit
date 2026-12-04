@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Baixar o MounFit · Android e iPhone</title>
+<meta name="description" content="Baixe o MounFit no Android ou no iPhone: meta de proteína, água, peso e lembrete da dose do Mounjaro.">
+<meta name="theme-color" content="#7c3aed">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="Baixe o MounFit">
+<meta property="og:description" content="Seu acompanhamento diário com o Mounjaro: proteína, água, peso e lembrete da dose.">
+<meta property="og:image" content="https://paulomoraezz605-cloud.github.io/mounfit/icon-512.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+:root{--p:#7c3aed;--pd:#5b21b6;--pl:#ede9fe;--ink:#1e1b2e;--mute:#6b6880;--line:#e7e3f3;--bg:#faf9fd}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.hero{background:linear-gradient(160deg,#8b5cf6 0%,#7c3aed 45%,#5b21b6 100%);color:#fff;padding:48px 22px 96px;text-align:center}
+.hero img{width:84px;height:84px;border-radius:22px;box-shadow:0 10px 30px rgba(30,10,70,.35)}
+.logo{font-size:2.3rem;font-weight:800;letter-spacing:-.03em;margin-top:16px}
+.logo span{color:#c4b5fd}
+.tag{max-width:440px;margin:8px auto 0;font-size:1.05rem;opacity:.92}
+.feats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+.feats span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);padding:6px 12px;border-radius:999px;font-size:.85rem}
+main{max-width:860px;margin:-64px auto 0;padding:0 18px 40px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 28px rgba(60,30,120,.08);position:relative}
+.card.mine{border:2px solid var(--p)}
+.badge{display:none;position:absolute;top:-11px;right:18px;background:var(--p);color:#fff;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:.02em}
+.card.mine .badge{display:block}
+.head{display:flex;align-items:center;gap:12px}
+.os{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.os.and{background:#e8f7ee}.os.ios{background:#eef0f4}
+.head h2{font-size:1.2rem}
+.head p{font-size:.86rem;color:var(--mute)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 16px;border-radius:14px;font-weight:700;font-size:1rem;text-decoration:none;border:0;cursor:pointer;margin-top:18px;font-family:inherit}
+.btn.p{background:var(--p);color:#fff}
+.btn.p:hover{background:var(--pd)}
+.btn.s{background:var(--pl);color:var(--pd)}
+.small{font-size:.8rem;color:var(--mute);text-align:center;margin-top:8px}
+ol{margin:16px 0 0 0;padding-left:0;list-style:none;counter-reset:s}
+ol li{counter-increment:s;position:relative;padding:0 0 12px 36px;font-size:.93rem}
+ol li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--pl);color:var(--pd);font-weight:700;font-size:.8rem;display:grid;place-items:center}
+.ico{display:inline-block;vertical-align:-3px}
+.note{font-size:.82rem;color:var(--mute);background:#f6f4fb;border-radius:12px;padding:10px 12px;margin-top:4px}
+.sub{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sub h3{font-size:1.1rem}
+.sub p{color:var(--mute);font-size:.92rem}
+.price{font-size:1.5rem;font-weight:800;color:var(--pd);white-space:nowrap}
+.price small{font-size:.85rem;font-weight:600;color:var(--mute)}
+.sub .buy{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.sub .btn{width:auto;margin:0;padding:14px 26px}
+.copy{display:flex;gap:8px;margin-top:10px}
+.copy input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.85rem;color:var(--mute);background:#fff}
+.copy button{border:0;background:var(--pl);color:var(--pd);font-weight:700;border-radius:10px;padding:0 14px;cursor:pointer;font-family:inherit}
+footer{text-align:center;font-size:.8rem;color:var(--mute);padding:10px 18px 34px}
+footer a{color:var(--pd)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <img src="icon-192.png" alt="Ícone do MounFit" width="84" height="84">
+  <div class="logo">Moun<span>Fit</span></div>
+  <p class="tag">Seu acompanhamento diário durante o tratamento com Mounjaro.</p>
+  <div class="feats"><span>Meta de proteína</span><span>Controle de água</span><span>Evolução do peso</span><span>Lembrete da dose</span></div>
+</header>
+
+<main>
+  <div class="grid">
+    <section class="card" id="card-android">
+      <div class="badge">Seu aparelho</div>
+      <div class="head">
+        <div class="os and"><svg width="26" height="26" viewBox="0 0 24 24" fill="#3ddc84" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22a11.4 11.4 0 0 0-9.84 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg></div>
+        <div><h2>Android</h2><p>Samsung, Motorola, Xiaomi e outros</p></div>
+      </div>
+      <a class="btn p" href="MounFit.apk" download="MounFit.apk">
+        <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
+        Baixar para Android
+      </a>
+      <p class="small">MounFit.apk · 1,1 MB · versão 1.0</p>
+      <ol>
+        <li>Toque em <b>Baixar para Android</b> e depois em <b>Abrir</b> quando o download terminar.</li>
+        <li>Se aparecer o aviso de segurança, toque em <b>Configurações</b> e ative <b>Permitir desta fonte</b>. É o aviso padrão para apps baixados fora da Play Store.</li>
+        <li>Toque em <b>Instalar</b>. O ícone do MounFit aparece na sua tela inicial.</li>
+      </ol>
+      <p class="note">Em breve também na Google Play.</p>
+    </section>
+
+    <section class="card" id="card-ios">
+      <div class="badge">Seu aparelho</div>
+      <div class="head">
+        <div class="os ios"><svg width="24" height="24" viewBox="0 0 24 24" fill="#1e1b2e" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.45a4.22 4.22 0 0 0-3.32-1.8c-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79a4.43 4.43 0 0 0-3.74 2.27c-1.6 2.77-.41 6.87 1.15 9.12.76 1.1 1.67 2.33 2.86 2.29 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.22a9.8 9.8 0 0 0 1.25-2.58 3.98 3.98 0 0 1-2.39-3.65zM14.1 5.86A4 4 0 0 0 15.03 3a4.1 4.1 0 0 0-2.67 1.38 3.83 3.83 0 0 0-.95 2.78 3.4 3.4 0 0 0 2.69-1.3z"/></svg></div>
+        <div><h2>iPhone</h2><p>Instala direto pelo Safari</p></div>
+      </div>
+      <a class="btn p" id="ios-open" href="./">
+        <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L7 8m5-5l5 5M5 13v7h14v-7"/></svg>
+        Abrir o MounFit no Safari
+      </a>
+      <p class="small">Não ocupa espaço como um app comum</p>
+      <ol>
+        <li>Abra esta página no <b>Safari</b> e toque em <b>Abrir o MounFit no Safari</b>.</li>
+        <li>Toque no botão <b>Compartilhar</b> <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="ícone de compartilhar"><path d="M12 15V3m0 0L7 8m5-5l5 5M5 13v7h14v-7"/></svg> na barra de baixo.</li>
+        <li>Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</li>
+        <li>Abra o MounFit pelo ícone na tela inicial. É por ele que os lembretes funcionam.</li>
+      </ol>
+      <p class="note" id="ios-safari-note" hidden>Você está em outro navegador. Copie o endereço e cole no Safari:</p>
+      <div class="copy" id="ios-copy" hidden><input id="ios-url" readonly aria-label="Endereço do MounFit"><button type="button" onclick="copyUrl()">Copiar</button></div>
+    </section>
+  </div>
+
+  <section class="sub">
+    <div>
+      <h3>Ainda não é assinante?</h3>
+      <p>Assine e entre no app com o mesmo e-mail da compra. Cancele quando quiser.</p>
+    </div>
+    <div class="buy">
+      <div class="price">R$ 29,90 <small>/mês</small></div>
+      <a class="btn p" href="https://pay.cakto.com.br/qtpinsp_1328382" target="_blank" rel="noopener">Assinar agora</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  MounFit não é afiliado à Eli Lilly. Mounjaro é marca registrada de seus respectivos donos. O app não substitui orientação médica.<br>
+  <a href="privacidade.html">Política de privacidade</a>
+</footer>
+
+<script>
+(function(){
+  var ua=navigator.userAgent||'';
+  var isAndroid=/Android/i.test(ua);
+  var isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var a=document.getElementById('card-android'),i=document.getElementById('card-ios');
+  if(isAndroid){a.classList.add('mine');}
+  if(isIOS){
+    i.classList.add('mine');
+    i.parentNode.insertBefore(i,a);
+    var inSafari=/Safari/i.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA|Instagram|FBAN|FBAV|WhatsApp/i.test(ua);
+    if(!inSafari){
+      document.getElementById('ios-safari-note').hidden=false;
+      document.getElementById('ios-copy').hidden=false;
+      document.getElementById('ios-url').value=new URL('./',location.href).href;
+    }
+  }
+})();
+function copyUrl(){
+  var el=document.getElementById('ios-url');
+  el.select();
+  try{navigator.clipboard.writeText(el.value);}catch(e){document.execCommand&&document.execCommand('copy');}
+}
+</script>
+</body>
+</html>
