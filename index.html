@@ -235,7 +235,7 @@ hr.div{border:none;border-top:1px solid var(--bdr);margin:14px 0;}
   <button class="btn-p" id="auth-submit" onclick="authSubmit()">Entrar</button>
   <button class="linkbtn" id="auth-forgot" onclick="setAuthMode('forgot')">Esqueci minha senha</button>
   <button class="linkbtn" id="auth-toggle" onclick="toggleAuthMode()">Primeiro acesso? Criar conta</button>
-  <p style="opacity:.7;font-size:.75rem;text-align:center;margin-top:auto;padding-top:24px;">Este app é um auxiliar de acompanhamento e não substitui orientação médica.</p>
+  <p style="opacity:.7;font-size:.75rem;text-align:center;margin-top:auto;padding-top:24px;">Este app é um auxiliar de acompanhamento e não substitui orientação médica.<br><a href="privacidade.html" style="color:#fff;">Política de privacidade</a></p>
 </div>
 
 <!-- NOVA SENHA -->
@@ -493,10 +493,12 @@ hr.div{border:none;border-top:1px solid var(--bdr);margin:14px 0;}
       <div class="sec-title">ℹ️ App</div>
       <div>
         <div class="si" onclick="openInstall()"><div class="si-icon" style="background:var(--bl);">📲</div><div style="flex:1"><div class="si-label">Instalar no celular</div><div class="si-val">Como adicionar à tela inicial</div></div><span class="si-arr">›</span></div>
-        <div class="si" onclick="clearData()"><div class="si-icon" style="background:#fee2e2;">🗑️</div><div style="flex:1"><div class="si-label" style="color:var(--r)">Apagar todos os dados</div><div class="si-val">Reiniciar o aplicativo</div></div><span class="si-arr">›</span></div>
+        <div class="si" onclick="location.href='privacidade.html'"><div class="si-icon" style="background:var(--pl);">🔒</div><div style="flex:1"><div class="si-label">Política de privacidade</div><div class="si-val">Como tratamos seus dados</div></div><span class="si-arr">›</span></div>
+        <div class="si" onclick="clearData()"><div class="si-icon" style="background:#fee2e2;">🗑️</div><div style="flex:1"><div class="si-label" style="color:var(--r)">Apagar todos os dados</div><div class="si-val">Apaga os registros deste aparelho</div></div><span class="si-arr">›</span></div>
+        <div class="si" onclick="deleteAccount()"><div class="si-icon" style="background:#fee2e2;">⛔</div><div style="flex:1"><div class="si-label" style="color:var(--r)">Excluir minha conta</div><div class="si-val">Apaga sua conta e seus registros</div></div><span class="si-arr">›</span></div>
       </div>
     </div>
-    <p style="text-align:center;font-size:.7rem;color:var(--t3);padding:8px;">MounFit v1.1 · Feito com ❤️<br>Não substitui acompanhamento médico</p>
+    <p style="text-align:center;font-size:.7rem;color:var(--t3);padding:8px;">MounFit v1.2 · Feito com ❤️<br>Não substitui acompanhamento médico</p>
   </div>
 </div>
 
@@ -878,6 +880,28 @@ async function recheckAccess(){
   if(document.getElementById('gate-paywall').classList.contains('active')){
     gateMsg('pw-msg','Ainda não encontramos assinatura ativa. Se você acabou de pagar, aguarde um minuto e tente de novo.',true);
   }
+}
+
+// Exclui a conta no servidor (funcao delete-account) e os registros deste aparelho.
+// Nao cancela a cobranca: isso e feito na Cakto.
+async function deleteAccount(){
+  if(!sb||!currentUser)return;
+  if(!confirm('Excluir sua conta do MounFit?\n\nIsso apaga seu login e todos os registros deste aparelho. Não dá para desfazer.\n\nAtenção: isso NÃO cancela a cobrança da assinatura. Para cancelar, use o link da Cakto no e-mail da compra.'))return;
+  if(!confirm('Confirma a exclusão definitiva da conta '+currentUser.email+'?'))return;
+  try{
+    const {error}=await sb.functions.invoke('delete-account',{method:'POST',body:{confirm:true}});
+    if(error)throw error;
+  }catch(e){
+    toast('Não foi possível excluir agora. Tente de novo ou escreva para o suporte.');
+    return;
+  }
+  const pre=DB.p();
+  Object.keys(localStorage).filter(k=>k.startsWith(pre)).forEach(k=>localStorage.removeItem(k));
+  try{await sb.auth.signOut({scope:'local'});}catch(e){}
+  currentUser=null;accessRow=null;
+  setAuthMode('login');
+  showGate('gate-auth');
+  setTimeout(()=>gateMsg('auth-msg','Sua conta foi excluída.'),400);
 }
 
 async function doLogout(){
