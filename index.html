@@ -70,6 +70,10 @@ h3{font-size:1rem;font-weight:600;}
 .gate-msg{background:rgba(255,255,255,0.15);border-radius:12px;padding:12px 14px;font-size:.85rem;line-height:1.45;margin-bottom:14px;display:none;}
 .gate-msg.show{display:block;}
 .gate-msg.err{background:rgba(239,68,68,0.3);}
+.pw-hint{font-size:.8rem;opacity:.8;text-align:center;margin:14px 0 0;line-height:1.4;}
+#pw-trial+#pw-buy{margin-top:10px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55);}
+.trial-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--pl);color:var(--pd);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:.85rem;font-weight:600;}
+.trial-bar a{background:var(--p);color:#fff;text-decoration:none;padding:7px 12px;border-radius:10px;font-size:.8rem;white-space:nowrap;}
 .linkbtn{background:none;border:none;color:#fff;opacity:.9;text-decoration:underline;font-size:.9rem;cursor:pointer;padding:10px 4px;display:block;margin:4px auto 0;}
 .btn-p:disabled,.btn-s:disabled{opacity:.6;}
 a.btn-p{display:block;text-align:center;text-decoration:none;}
@@ -252,15 +256,16 @@ hr.div{border:none;border-top:1px solid var(--bdr);margin:14px 0;}
 <!-- SEM ASSINATURA -->
 <div id="gate-paywall" class="gate">
   <div class="ob-logo">Moun<span>Fit</span></div>
-  <h2 class="ob-title" id="pw-title" style="margin-top:18px;">Assinatura não encontrada</h2>
-  <p class="ob-desc" style="margin-bottom:6px;" id="pw-desc">Não encontramos uma assinatura ativa para este e-mail.</p>
+  <h2 class="ob-title" id="pw-title" style="margin-top:18px;">Comece agora</h2>
+  <p class="ob-desc" style="margin-bottom:6px;" id="pw-desc">Escolha como quer começar a usar o MounFit.</p>
   <p style="font-size:.85rem;opacity:.9;margin-bottom:18px;">Conta: <b id="pw-email"></b></p>
-  <div class="ob-infobox" id="pw-offer"><h3>MounFit · R$ 29,90/mês</h3><p>Meta de proteína, controle de água, evolução do peso e lembrete da dose do Mounjaro. Cancele quando quiser.</p></div>
-  <div class="ob-infobox"><h3>Já assinou?</h3><p id="pw-hint">Use exatamente o mesmo e-mail da compra. A liberação acontece em até um minuto depois do pagamento aprovado.</p></div>
+  <div class="ob-infobox" id="pw-offer"><h3 id="pw-offer-title">MounFit · R$ 29,90/mês</h3><p>Meta de proteína, controle de água, evolução do peso e lembrete da dose do Mounjaro. Cancele quando quiser.</p></div>
   <div class="gate-msg" id="pw-msg" role="status"></div>
   <div class="ob-actions">
-    <a class="btn-p" id="pw-buy" href="#" target="_blank" rel="noopener">Assinar agora</a>
-    <button class="btn-s" id="pw-recheck" onclick="recheckAccess()">Já assinei, verificar de novo</button>
+    <button class="btn-p" id="pw-trial" onclick="startTrial()" style="display:none">Experimentar 5 dias grátis</button>
+    <a class="btn-p" id="pw-buy" href="https://pay.cakto.com.br/qtpinsp_1328382" target="_blank" rel="noopener">Assinar agora · R$ 29,90/mês</a>
+    <p class="pw-hint" id="pw-hint">Já assinou? Entre com o mesmo e-mail da compra. A liberação leva até um minuto.</p>
+    <button class="linkbtn" id="pw-recheck" onclick="recheckAccess()">Já assinei, verificar de novo</button>
     <button class="linkbtn" onclick="doLogout()">Sair e entrar com outro e-mail</button>
   </div>
 </div>
@@ -367,6 +372,7 @@ hr.div{border:none;border-top:1px solid var(--bdr);margin:14px 0;}
       <div><div style="font-size:.8rem;color:var(--t2)" id="dash-date"></div><div class="topbar-title" id="dash-greet"></div></div>
       <button class="tbicon" onclick="toggleNotif()">🔔</button>
     </div>
+    <div id="trial-bar-home"></div>
     <div id="dose-card-home"></div>
     <div class="card">
       <div class="ch"><span class="ct">🥩 Proteína hoje</span><span class="ca" onclick="openAddMeal()">+ Adicionar</span></div>
@@ -703,7 +709,8 @@ function obFinish(){
 // =============================================
 const SUPABASE_URL='https://wdsvsfcicgicjjgwogda.supabase.co';
 const SUPABASE_KEY='sb_publishable_vjnDDCk690_V0fKP1k_pSg_bG4b9-XQ'; // chave publica, segura no navegador
-const CHECKOUT_URL=''; // link de pagamento da Cakto
+const CHECKOUT_URL='https://pay.cakto.com.br/qtpinsp_1328382'; // link de pagamento da Cakto (o do banco tem prioridade)
+const TRIAL_DAYS=5;
 const APP_URL=location.origin+location.pathname.replace(/index\.html$/,'');
 // Versao da Play Store (aberta com ?app=android): por regra do Google, nao mostra
 // preco nem botao de compra externa. Fica gravado no aparelho para as proximas aberturas.
@@ -824,6 +831,38 @@ async function saveNewPassword(){
   finally{btn.disabled=false;}
 }
 
+let trialRow=null;
+function trialActive(t){
+  return !!t&&!!t.ends_at&&new Date(t.ends_at).getTime()>Date.now();
+}
+function trialDaysLeft(t){
+  return Math.max(0,Math.ceil((new Date(t.ends_at).getTime()-Date.now())/86400000));
+}
+// Comeca o teste gratis. O servidor so cria um teste por e-mail, entao
+// apagar o app ou a conta nao renova o periodo.
+async function startTrial(){
+  const btn=document.getElementById('pw-trial');
+  btn.disabled=true;
+  gateMsg('pw-msg','');
+  try{
+    const {error}=await sb.rpc('start_trial');
+    if(error)throw error;
+    await afterLogin();
+    if(!document.getElementById('gate-paywall').classList.contains('active'))toast('Seu teste grátis de '+TRIAL_DAYS+' dias começou! 🎉');
+  }catch(e){
+    gateMsg('pw-msg','Não foi possível começar o teste agora. Verifique sua internet e tente de novo.',true);
+  }finally{btn.disabled=false;}
+}
+function renderTrialBar(){
+  const el=document.getElementById('trial-bar-home');
+  if(!el)return;
+  if(hasAccess(accessRow)||!trialActive(trialRow)){el.innerHTML='';return;}
+  const d=trialDaysLeft(trialRow);
+  const txt=d<=1?'Último dia do seu teste grátis':`Teste grátis: faltam ${d} dias`;
+  const link=STORE_MODE?'':`<a href="${CHECKOUT_URL}" target="_blank" rel="noopener">Assinar</a>`;
+  el.innerHTML=`<div class="trial-bar"><span>⏳ ${txt}</span>${link}</div>`;
+}
+
 function hasAccess(row){
   return !!row&&row.status!=='revoked'&&!!row.access_until&&new Date(row.access_until).getTime()>Date.now();
 }
@@ -836,39 +875,54 @@ function afterLogin(){
 async function _afterLogin(){
   if(!currentUser||recovering)return;
   showGate('gate-loading');
-  let row=null,offline=false;
+  let row=null,trial=null,offline=false;
   try{
-    const {data,error}=await sb.from('subscriptions').select('status,access_until').maybeSingle();
-    if(error)throw error;
-    row=data;
-    DB.s('access_cache',{row,at:Date.now()});
+    const [s,t]=await Promise.all([
+      sb.from('subscriptions').select('status,access_until').maybeSingle(),
+      sb.from('trials').select('ends_at').maybeSingle()
+    ]);
+    if(s.error)throw s.error;
+    row=s.data;
+    trial=t.error?null:t.data;
+    DB.s('access_cache',{row,trial,at:Date.now()});
   }catch(e){
     // Sem internet: usa a ultima verificacao feita neste aparelho.
     offline=true;
     const c=DB.g('access_cache',null);
-    if(c)row=c.row;
+    if(c){row=c.row;trial=c.trial||null;}
   }
   accessRow=row;
-  if(hasAccess(row))initApp();
-  else showPaywall(row,offline);
+  trialRow=trial;
+  if(hasAccess(row)||trialActive(trial))initApp();
+  else showPaywall(row,offline,trial);
 }
 
-function showPaywall(row,offline){
+function showPaywall(row,offline,trial){
   document.getElementById('pw-email').textContent=currentUser?currentUser.email:'';
-  let title='Assinatura não encontrada';
-  let desc='Não encontramos uma assinatura ativa para este e-mail.';
-  if(offline&&!row){title='Sem conexão';desc='Conecte-se à internet para verificarmos sua assinatura.';}
+  const canTrial=!trial&&!row&&!offline;
+  let title='Comece agora';
+  let desc=STORE_MODE?'Experimente o MounFit grátis por '+TRIAL_DAYS+' dias.':'Experimente grátis por '+TRIAL_DAYS+' dias ou assine agora.';
+  if(offline&&!row&&!trial){title='Sem conexão';desc='Conecte-se à internet para começarmos.';}
   else if(row&&row.status==='revoked'){title='Acesso encerrado';desc='O pagamento desta assinatura foi estornado.';}
   else if(row){title='Sua assinatura venceu';desc=STORE_MODE?'Seus registros continuam salvos neste aparelho.':'Renove para continuar usando o MounFit. Seus registros continuam salvos neste aparelho.';}
+  else if(trial){title='Seu teste grátis terminou';desc=STORE_MODE?'Seus registros continuam salvos neste aparelho.':'Assine para continuar usando o MounFit. Seus registros continuam salvos neste aparelho.';}
   document.getElementById('pw-title').textContent=title;
   document.getElementById('pw-desc').textContent=desc;
+  document.getElementById('pw-trial').style.display=canTrial?'block':'none';
+  document.getElementById('pw-offer-title').textContent=canTrial?TRIAL_DAYS+' dias grátis, depois R$ 29,90/mês':'MounFit · R$ 29,90/mês';
   const buy=document.getElementById('pw-buy');
-  buy.style.display='none';
-  document.getElementById('pw-offer').style.display=STORE_MODE?'none':'block';
+  const hint=document.getElementById('pw-hint');
   if(STORE_MODE){
-    document.getElementById('pw-hint').textContent='Este app é para assinantes do MounFit. Entre com o mesmo e-mail da sua assinatura. Se você acabou de assinar, a liberação acontece em até um minuto.';
+    buy.style.display='none';
+    document.getElementById('pw-offer').style.display=canTrial?'block':'none';
+    if(canTrial)document.getElementById('pw-offer-title').textContent=TRIAL_DAYS+' dias grátis';
+    hint.textContent=canTrial?'Já é assinante? Entre com o mesmo e-mail da sua assinatura.':'Este app é para assinantes do MounFit. Entre com o mesmo e-mail da sua assinatura. Se você acabou de assinar, a liberação acontece em até um minuto.';
   }else{
-    loadCheckoutUrl().then(u=>{if(u){buy.href=u;buy.style.display='block';}});
+    document.getElementById('pw-offer').style.display='block';
+    buy.href=CHECKOUT_URL;
+    buy.style.display=offline&&!row&&!trial?'none':'block';
+    hint.textContent='Já assinou? Entre com o mesmo e-mail da compra. A liberação leva até um minuto.';
+    loadCheckoutUrl().then(u=>{if(u)buy.href=u;});
   }
   gateMsg('pw-msg','');
   showGate('gate-paywall');
@@ -911,7 +965,7 @@ async function deleteAccount(){
   const pre=DB.p();
   Object.keys(localStorage).filter(k=>k.startsWith(pre)).forEach(k=>localStorage.removeItem(k));
   try{await sb.auth.signOut({scope:'local'});}catch(e){}
-  currentUser=null;accessRow=null;
+  currentUser=null;accessRow=null;trialRow=null;
   setAuthMode('login');
   showGate('gate-auth');
   setTimeout(()=>gateMsg('auth-msg','Sua conta foi excluída.'),400);
@@ -919,7 +973,7 @@ async function deleteAccount(){
 
 async function doLogout(){
   try{if(sb)await sb.auth.signOut({scope:'local'});}catch(e){}
-  currentUser=null;accessRow=null;
+  currentUser=null;accessRow=null;trialRow=null;
   setAuthMode('login');
   showGate('gate-auth');
 }
@@ -984,6 +1038,7 @@ function initApp(){
   onboard.classList.remove('active');
   bnav.style.display='flex';
   goTo('home');
+  renderTrialBar();
   if(!remindersStarted){remindersStarted=true;startReminders();}
 }
 
@@ -1326,6 +1381,9 @@ function renderSettings(){
     subTxt=accessRow.status==='active'?'Ativa · renova todo mês':
       accessRow.status==='canceled'?`Cancelada · acesso até ${ate}`:
       accessRow.status==='late'?`Pagamento pendente · acesso até ${ate}`:'Encerrada';
+  }
+  if(subTxt==='—'&&trialActive(trialRow)){
+    subTxt='Teste grátis · termina em '+new Date(trialRow.ends_at).toLocaleDateString('pt-BR');
   }
   document.getElementById('si-sub').textContent=subTxt;
   const perm='Notification' in window?Notification.permission:'denied';
