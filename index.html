@@ -193,7 +193,24 @@ a.btn-p{display:block;text-align:center;text-decoration:none;}
 /* PHOTO */
 .photo-area{border:2px dashed var(--bdr);border-radius:var(--r12);padding:24px;text-align:center;cursor:pointer;margin-bottom:14px;}
 .photo-area:hover{border-color:var(--p);}
-#photo-preview{width:100%;border-radius:var(--r12);display:none;margin-bottom:12px;}
+#photo-preview{width:100%;max-height:260px;object-fit:cover;border-radius:var(--r12);display:none;margin-bottom:12px;}
+.photo-area{display:block;}
+.ph-hint{font-size:.85rem;color:var(--t2);margin-bottom:12px;line-height:1.45;}
+.ph-link{display:block;width:100%;background:none;border:none;color:var(--p);font-weight:600;font-size:.9rem;text-align:center;padding:10px;cursor:pointer;}
+.ph-msg{display:none;border-radius:12px;padding:12px 14px;font-size:.85rem;line-height:1.45;margin-bottom:12px;background:var(--pl);color:var(--pd);}
+.ph-msg.show{display:block;}
+.ph-msg.err{background:#fee2e2;color:#991b1b;}
+.ph-loading{display:none;align-items:center;gap:10px;justify-content:center;padding:14px;color:var(--pd);font-weight:600;}
+.ph-loading.show{display:flex;}
+.ph-spin{width:20px;height:20px;border:3px solid var(--pl);border-top-color:var(--p);border-radius:50%;animation:spin .8s linear infinite;}
+.ph-item{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+.ph-item input{padding:10px;border:1.5px solid var(--bdr);border-radius:10px;font-size:.9rem;font-family:inherit;min-width:0;}
+.ph-item .ph-nm{flex:1;}
+.ph-item .ph-pt{width:78px;text-align:right;}
+.ph-item .ph-g{font-size:.8rem;color:var(--t2);}
+.ph-item button{background:none;border:none;color:var(--r);font-size:1rem;cursor:pointer;padding:4px;}
+.ph-total{display:flex;justify-content:space-between;align-items:center;background:var(--pl);color:var(--pd);border-radius:12px;padding:12px 14px;font-weight:700;margin:6px 0 10px;}
+.ph-note{font-size:.78rem;color:var(--t2);margin-bottom:10px;line-height:1.4;}
 
 /* EMPTY */
 .empty{text-align:center;padding:36px 20px;color:var(--t2);}
@@ -529,7 +546,7 @@ hr.div{border:none;border-top:1px solid var(--bdr);margin:14px 0;}
   <div class="modal-title">Adicionar refeição</div>
   <div style="display:flex;gap:8px;margin-bottom:18px;">
     <button id="tab-manual-btn" onclick="switchTab('manual')" style="flex:1;padding:10px;border:none;border-radius:var(--r12);background:var(--p);color:#fff;font-weight:700;cursor:pointer;">✍️ Manual</button>
-    <button id="tab-photo-btn" onclick="switchTab('photo')" style="flex:1;padding:10px;border:none;border-radius:var(--r12);background:var(--bdr);color:var(--t2);font-weight:700;cursor:pointer;">📷 Foto (em breve)</button>
+    <button id="tab-photo-btn" onclick="switchTab('photo')" style="flex:1;padding:10px;border:none;border-radius:var(--r12);background:var(--bdr);color:var(--t2);font-weight:700;cursor:pointer;">📷 Foto</button>
   </div>
   <div id="tab-manual">
     <div class="form-group"><label>Buscar alimento</label><input type="text" id="food-q" placeholder="Ex: frango, atum, ovo..." oninput="searchFood(this.value)"><div class="food-results" id="food-results"></div></div>
@@ -541,7 +558,26 @@ hr.div{border:none;border-top:1px solid var(--bdr);margin:14px 0;}
     <button class="btn-submit" onclick="saveMeal()">Salvar refeição</button>
   </div>
   <div id="tab-photo" style="display:none;">
-    <div class="empty"><div class="empty-icon">📷</div><p class="empty-txt"><b>Análise do prato por foto</b><br>Em breve: você tira uma foto e o app estima a proteína sozinho. Por enquanto, use a aba Manual.</p></div>
+    <div class="ph-msg" id="ph-msg" role="status"></div>
+    <div id="ph-pick">
+      <p class="ph-hint">Fotografe o prato <b>de cima</b>, com toda a comida aparecendo. O app reconhece os alimentos e estima a proteína de cada um.</p>
+      <label class="photo-area" for="ph-cam"><div style="font-size:2.2rem;margin-bottom:6px;">📷</div><b>Tirar foto do prato</b></label>
+      <input type="file" id="ph-cam" accept="image/*" capture="environment" hidden onchange="photoPicked(this)">
+      <label class="ph-link" for="ph-gal">ou escolher uma foto da galeria</label>
+      <input type="file" id="ph-gal" accept="image/*" hidden onchange="photoPicked(this)">
+    </div>
+    <img id="photo-preview" alt="Foto do prato">
+    <div class="ph-loading" id="ph-loading"><div class="ph-spin"></div>Analisando o prato…</div>
+    <div id="ph-result" style="display:none;">
+      <div id="ph-items"></div>
+      <button class="ph-link" style="text-align:left;padding:4px 0 10px;" onclick="addPhotoItem()">+ adicionar alimento que faltou</button>
+      <div class="ph-total"><span>Total de proteína</span><span id="ph-total">0 g</span></div>
+      <p class="ph-note" id="ph-obs"></p>
+      <p class="ph-note">Valores estimados pela foto. Confira e ajuste se precisar.</p>
+      <div class="form-group"><label>Horário</label><input type="time" id="ph-hr"></div>
+      <button class="btn-submit" onclick="savePhotoMeal()">Adicionar ao meu dia</button>
+      <button class="ph-link" onclick="resetPhoto()">Tirar outra foto</button>
+    </div>
   </div>
 </div>
 </div>
@@ -1077,7 +1113,7 @@ function renderHome(){
   document.getElementById('dash-greet').textContent=`${h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}, ${p.name.split(' ')[0]}! 👋`;
 
   // Protein ring
-  const ptotal=log.meals.reduce((s,m)=>s+m.protein,0);
+  const ptotal=Math.round(log.meals.reduce((s,m)=>s+m.protein,0)*10)/10;
   const pct=Math.min(ptotal/p.proteinGoal,1);
   document.getElementById('ring1').style.strokeDashoffset=414.69*(1-pct);
   document.getElementById('prot-cur').textContent=ptotal+'g';
@@ -1086,7 +1122,7 @@ function renderHome(){
   // Meals preview
   const last=[...log.meals].reverse().slice(0,3);
   document.getElementById('meals-preview').innerHTML=last.length?
-    last.map(m=>`<div class="meal-item"><div><div class="meal-name">${m.name}</div><div class="meal-time">${m.time}</div></div><div class="meal-prot">${m.protein}g</div></div>`).join('')+
+    last.map(m=>`<div class="meal-item"><div><div class="meal-name">${esc(m.name)}</div><div class="meal-time">${m.time}</div></div><div class="meal-prot">${m.protein}g</div></div>`).join('')+
     (log.meals.length>3?`<div style="text-align:center;padding:8px;font-size:.8rem;color:var(--t2)">${log.meals.length} refeições no total</div>`:'')
     :'<div style="text-align:center;padding:14px;color:var(--t3);font-size:.85rem;">Nenhuma refeição hoje</div>';
 
@@ -1153,6 +1189,7 @@ function openAddMeal(){
   document.getElementById('meal-pt').value='';
   document.getElementById('food-q').value='';
   document.getElementById('food-results').classList.remove('open');
+  resetPhoto();
   switchTab('manual');
   openModal('modal-meal');
 }
@@ -1164,6 +1201,120 @@ function switchTab(t){
   document.getElementById('tab-photo-btn').style.background=t==='photo'?'var(--p)':'var(--bdr)';
   document.getElementById('tab-photo-btn').style.color=t==='photo'?'#fff':'var(--t2)';
 }
+// ===== Foto do prato =====
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let phItems=[];
+function phMsg(t,err){const el=document.getElementById('ph-msg');el.textContent=t||'';el.className='ph-msg'+(t?' show':'')+(err?' err':'');}
+function resetPhoto(){
+  phItems=[];
+  phMsg('');
+  const pv=document.getElementById('photo-preview');pv.removeAttribute('src');pv.style.display='none';
+  document.getElementById('ph-pick').style.display='block';
+  document.getElementById('ph-result').style.display='none';
+  document.getElementById('ph-loading').classList.remove('show');
+}
+// Diminui a foto antes de enviar (mais rapido e mais barato).
+function shrinkImage(file,max,q){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      let w=img.naturalWidth,h=img.naturalHeight;
+      if(!w||!h){rej(new Error('img'));return;}
+      const k=Math.min(1,max/Math.max(w,h));
+      w=Math.round(w*k);h=Math.round(h*k);
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
+      res(c.toDataURL('image/jpeg',q));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'));};
+    img.src=url;
+  });
+}
+function photoErrMsg(st,body){
+  const e=body&&body.erro;
+  if(st===429||e==='limite')return `Você chegou ao limite de ${body&&body.limite||20} fotos por hoje. Amanhã libera de novo; até lá, use a aba Manual.`;
+  if(st===402||e==='sem_acesso')return 'Seu acesso ao MounFit não está ativo. Verifique sua assinatura.';
+  if(st===503||e==='nao_configurado')return 'A análise por foto está sendo ativada. Por enquanto, use a aba Manual.';
+  if(st===413||e==='imagem_grande')return 'A foto ficou grande demais. Tente tirar outra.';
+  if(st===401)return 'Sua sessão expirou. Saia e entre de novo no app.';
+  return 'Não foi possível analisar a foto agora. Tente de novo em instantes ou use a aba Manual.';
+}
+async function photoPicked(inp){
+  const f=inp.files&&inp.files[0];
+  inp.value='';
+  if(!f)return;
+  phMsg('');
+  if(!navigator.onLine){phMsg('Sem internet. Conecte-se para analisar a foto, ou use a aba Manual.',true);return;}
+  if(!sb||!currentUser){phMsg('Entre na sua conta para usar a foto.',true);return;}
+  let dataUrl;
+  try{dataUrl=await shrinkImage(f,1280,0.8);}
+  catch(e){phMsg('Não consegui abrir essa foto. Tente tirar outra ou escolher uma em JPG.',true);return;}
+  const pv=document.getElementById('photo-preview');pv.src=dataUrl;pv.style.display='block';
+  document.getElementById('ph-pick').style.display='none';
+  document.getElementById('ph-result').style.display='none';
+  document.getElementById('ph-loading').classList.add('show');
+  try{
+    const {data,error}=await sb.functions.invoke('analisar-prato',{body:{image:dataUrl.split(',')[1],media_type:'image/jpeg'}});
+    if(error){
+      let st=error.context&&error.context.status,body=null;
+      try{body=await error.context.json();}catch(_){}
+      throw {st,body};
+    }
+    if(!data||!data.ok)throw {st:0,body:data};
+    if(!data.e_comida||!data.itens||!data.itens.length){
+      resetPhoto();
+      phMsg('Não encontrei comida nessa foto. Tente de novo, mostrando o prato de cima e com boa luz.',true);
+      return;
+    }
+    phItems=data.itens.map(it=>({nome:String(it.nome||''),porcao_g:Number(it.porcao_g)||0,proteina_g:Number(it.proteina_g)||0}));
+    const now=new Date();
+    document.getElementById('ph-hr').value=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    document.getElementById('ph-obs').textContent=data.observacao||'';
+    renderPhotoItems();
+    document.getElementById('ph-result').style.display='block';
+    if(typeof data.restantes==='number'&&data.restantes<=5)phMsg(`Você ainda pode analisar ${data.restantes} foto${data.restantes===1?'':'s'} hoje.`);
+  }catch(e){
+    resetPhoto();
+    phMsg(photoErrMsg(e&&e.st,e&&e.body),true);
+  }finally{
+    document.getElementById('ph-loading').classList.remove('show');
+  }
+}
+function renderPhotoItems(){
+  document.getElementById('ph-items').innerHTML=phItems.map((it,i)=>`
+    <div class="ph-item">
+      <input class="ph-nm" value="${esc(it.nome)}" placeholder="Alimento" aria-label="Alimento" oninput="phItems[${i}].nome=this.value">
+      <input class="ph-pt" type="number" min="0" max="200" step="0.5" inputmode="decimal" value="${it.proteina_g}" aria-label="Proteína em gramas" oninput="phItems[${i}].proteina_g=parseFloat(this.value)||0;photoTotal()">
+      <span class="ph-g">g</span>
+      <button onclick="phItems.splice(${i},1);renderPhotoItems()" aria-label="Remover">✕</button>
+    </div>`).join('');
+  photoTotal();
+}
+function photoTotal(){
+  const t=Math.round(phItems.reduce((s,it)=>s+Math.max(0,Number(it.proteina_g)||0),0)*10)/10;
+  document.getElementById('ph-total').textContent=t+' g';
+  return t;
+}
+function addPhotoItem(){phItems.push({nome:'',porcao_g:0,proteina_g:0});renderPhotoItems();const l=document.querySelectorAll('#ph-items .ph-nm');if(l.length)l[l.length-1].focus();}
+function savePhotoMeal(){
+  const itens=phItems.filter(it=>String(it.nome).trim());
+  if(!itens.length){toast('Adicione pelo menos um alimento');return;}
+  const total=Math.round(itens.reduce((s,it)=>s+Math.max(0,Number(it.proteina_g)||0),0)*10)/10;
+  let nome=itens.map(it=>String(it.nome).trim()).join(', ');
+  if(nome.length>70)nome=nome.slice(0,67)+'…';
+  const hr=document.getElementById('ph-hr').value;
+  const log=getLog();
+  log.meals.push({id:Date.now(),name:'📷 '+nome,protein:total,time:hr});
+  saveLog(log);
+  closeModal('modal-meal');
+  resetPhoto();
+  renderHome();
+  if(curScreen==='meals')renderMeals();
+  toast(`+${total}g de proteína registrados! 💪`);
+}
+
 function saveMeal(){
   const nm=document.getElementById('meal-nm').value.trim();
   const pt=parseFloat(document.getElementById('meal-pt').value);
@@ -1191,7 +1342,7 @@ function renderMeals(){
   const p=getProfile();
   if(!p)return;
   const log=getLog();
-  const total=log.meals.reduce((s,m)=>s+m.protein,0);
+  const total=Math.round(log.meals.reduce((s,m)=>s+m.protein,0)*10)/10;
   const pct=Math.min(total/p.proteinGoal,1);
   document.getElementById('ring2').style.strokeDashoffset=414.69*(1-pct);
   document.getElementById('prot-cur2').textContent=total+'g';
@@ -1205,7 +1356,7 @@ function renderMeals(){
   }
   list.innerHTML=[...log.meals].reverse().map(m=>`
     <div class="meal-item">
-      <div><div class="meal-name">${m.name}</div><div class="meal-time">${m.time}</div></div>
+      <div><div class="meal-name">${esc(m.name)}</div><div class="meal-time">${m.time}</div></div>
       <div style="display:flex;align-items:center;gap:8px;">
         <div class="meal-prot">${m.protein}g</div>
         <button onclick="delMeal(${m.id})" style="background:none;border:none;color:var(--r);cursor:pointer;font-size:1rem;">✕</button>

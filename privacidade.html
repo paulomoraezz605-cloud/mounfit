@@ -41,7 +41,8 @@ footer{text-align:center;font-size:.8rem;color:#6b7280;padding:0 20px 32px;}
   <div class="box">
     <ul>
       <li>Seus registros de saúde (peso, refeições, água, doses) <b>ficam só no seu aparelho</b>. Nós não recebemos nem temos acesso a eles.</li>
-      <li>Nos nossos servidores ficam apenas o seu <b>e-mail de acesso</b>, a <b>situação da sua assinatura</b> e as datas do seu <b>teste grátis</b>, se você usar.</li>
+      <li>Se você usar a <b>foto do prato</b>, a imagem é enviada para análise por inteligência artificial e <b>não é guardada</b> por nós.</li>
+      <li>Nos nossos servidores ficam apenas o seu <b>e-mail de acesso</b>, a <b>situação da sua assinatura</b>, as datas do seu <b>teste grátis</b> e quantas fotos você analisou no dia, se usar essas funções.</li>
       <li>Não vendemos dados, não usamos anúncios e não rastreamos você entre sites.</li>
       <li>Você pode excluir sua conta a qualquer momento pelo próprio app (Mais → Excluir minha conta).</li>
     </ul>
@@ -60,6 +61,8 @@ footer{text-align:center;font-size:.8rem;color:#6b7280;padding:0 20px 32px;}
     <tr><td>E-mail e senha da conta (a senha é guardada de forma criptografada, nós não conseguimos vê-la)</td><td>Servidores do Supabase</td><td>Criar sua conta, permitir o login e recuperar a senha</td></tr>
     <tr><td>Situação da assinatura: e-mail usado na compra, status (ativa, cancelada, atrasada, estornada), data até quando o acesso vale, identificadores do pedido e da assinatura</td><td>Servidores do Supabase, recebidos da Cakto</td><td>Liberar ou bloquear o acesso conforme o pagamento</td></tr>
     <tr><td>Teste grátis: e-mail, data de início e de fim</td><td>Servidores do Supabase</td><td>Liberar o acesso durante o teste e garantir um único teste por e-mail</td></tr>
+    <tr><td>Foto do prato (só quando você usa essa função)</td><td>Passa pelo nosso servidor e vai para a Anthropic, sem ser gravada por nós</td><td>Reconhecer os alimentos e estimar a proteína; o resultado volta só para o seu aparelho</td></tr>
+    <tr><td>Contagem diária de fotos analisadas (identificador da conta, data e quantidade)</td><td>Servidores do Supabase</td><td>Aplicar o limite diário de fotos</td></tr>
     <tr><td>Registros técnicos de acesso (como endereço IP, data e hora)</td><td>Supabase e GitHub, como provedores</td><td>Segurança, prevenção de fraudes e funcionamento do serviço</td></tr>
     <tr><td>Nome, idade, sexo, peso, altura, nível de atividade, metas, refeições e proteína, água, histórico de peso, dia, horário e dose da medicação, histórico de doses</td><td><b>Somente no seu aparelho</b> (armazenamento local do navegador/app)</td><td>Calcular suas metas e mostrar seu acompanhamento. Esses dados não são enviados para nós</td></tr>
   </table>
@@ -81,6 +84,8 @@ footer{text-align:center;font-size:.8rem;color:#6b7280;padding:0 20px 32px;}
   <h2>4. Com quem compartilhamos</h2>
   <ul>
     <li><b>Supabase Inc.</b>: hospedagem do banco de dados e do login. Os servidores ficam nos Estados Unidos (Oregon), o que configura transferência internacional de dados, feita com fornecedor que adota medidas de segurança compatíveis com a LGPD.</li>
+    <li><b>Anthropic</b> (EUA): análise das fotos do prato por inteligência artificial (Claude). Recebe apenas a imagem, sem seu nome ou e-mail.</li>
+    <li><b>Resend</b>: envio dos e-mails de confirmação de cadastro e de troca de senha.</li>
     <li><b>Cakto</b>: processamento do pagamento da assinatura; ela nos informa a situação da sua assinatura.</li>
     <li><b>GitHub (Microsoft)</b>: hospedagem das páginas do app.</li>
     <li><b>Autoridades públicas</b>, quando exigido por lei ou ordem judicial.</li>
