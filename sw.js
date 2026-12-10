@@ -1,6 +1,6 @@
 // MounFit service worker: deixa o app abrir sem internet e mostra notificacoes.
 // Ao publicar uma versao nova do app, aumente o numero abaixo.
-const CACHE = 'mounfit-v8';
+const CACHE = 'mounfit-v9';
 const SHELL = [
   './',
   './index.html',

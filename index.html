@@ -224,6 +224,32 @@ a.btn-p{display:block;text-align:center;text-decoration:none;}
 .mz-total b{font-size:1.7rem;display:block;}
 .mz-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .mz-grid .form-group{margin-bottom:4px;}
+
+.gps-start{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:700;font-size:.95rem;cursor:pointer;}
+#gps{position:fixed;inset:0;z-index:900;background:#0f172a;color:#fff;display:none;flex-direction:column;max-width:430px;margin:0 auto;}
+#gps.show{display:flex;}
+.gps-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px;}
+.gps-type{font-weight:700;font-size:1rem;}
+.gps-sig{font-size:.75rem;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);}
+.gps-sig.ok{background:rgba(16,185,129,.25);color:#6ee7b7;}
+.gps-sig.bad{background:rgba(245,158,11,.25);color:#fcd34d;}
+.gps-map{flex:1;margin:6px 12px;border-radius:18px;background:#1e293b;position:relative;overflow:hidden;min-height:180px;}
+.gps-map canvas{width:100%;height:100%;display:block;}
+.gps-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:.9rem;color:#94a3b8;line-height:1.45;}
+.gps-big{text-align:center;padding:8px 0 2px;}
+.gps-big b{font-size:3.4rem;font-weight:800;letter-spacing:-1px;display:block;line-height:1;}
+.gps-big small{color:#94a3b8;font-size:.8rem;}
+.gps-stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:12px 8px;}
+.gps-stats b{display:block;font-size:1.35rem;font-weight:800;}
+.gps-stats small{color:#94a3b8;font-size:.72rem;}
+.gps-btns{display:flex;gap:12px;padding:8px 16px calc(18px + env(safe-area-inset-bottom));}
+.gps-btns button{flex:1;padding:16px;border:none;border-radius:16px;font-weight:800;font-size:1rem;cursor:pointer;}
+.gps-pause{background:#f59e0b;color:#1f2937;}
+.gps-stop{background:#ef4444;color:#fff;}
+.gps-go{background:#10b981;color:#fff;}
+.gps-warn{margin:0 16px;font-size:.75rem;color:#fcd34d;text-align:center;min-height:1em;}
+.act-route{background:none;border:none;color:var(--p);font-weight:600;font-size:.75rem;cursor:pointer;padding:2px 0;}
+#route-canvas{width:100%;height:260px;border-radius:14px;background:#1e293b;display:block;}
 #celebrate{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(30,27,75,.35);}
 #celebrate.show{display:flex;}
 #cf-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
@@ -460,6 +486,7 @@ hr.div{border:none;border-top:1px solid var(--bdr);margin:14px 0;}
     <div class="card">
       <div class="ch"><span class="ct">🏃 Atividade hoje</span><span class="ca" onclick="openActivity()">+ Registrar</span></div>
       <div id="act-home"></div>
+      <button class="gps-start" onclick="openGpsChooser()">📍 Iniciar caminhada ou corrida com GPS</button>
       <div class="ca" style="text-align:center;margin-top:10px;cursor:pointer;" onclick="goTo('activity')">Ver minha semana →</div>
     </div>
     <div class="card" onclick="goTo('weight')" style="cursor:pointer;">
@@ -552,6 +579,7 @@ hr.div{border:none;border-top:1px solid var(--bdr);margin:14px 0;}
       <div class="wbar-bg" style="margin-top:10px;"><div class="wbar-fill" id="wk-fill" style="width:0%;background:var(--g)"></div></div>
       <p style="font-size:.75rem;color:var(--t2);margin-top:8px;" id="wk-note"></p>
     </div>
+    <button class="gps-start" style="margin:0 0 12px;" onclick="openGpsChooser()">📍 Iniciar com GPS</button>
     <div class="card"><div class="ch"><span class="ct">Hoje</span></div><div id="act-today"></div></div>
     <div class="card"><div class="ch"><span class="ct">Dias anteriores</span></div><div id="act-hist"></div></div>
     <p style="text-align:center;font-size:.72rem;color:var(--t3);padding:4px 16px 12px;">Calorias são estimativas pelo tipo de atividade, tempo e seu peso.</p>
@@ -728,6 +756,50 @@ hr.div{border:none;border-top:1px solid var(--bdr);margin:14px 0;}
   <p style="font-size:.8rem;color:var(--t2);margin:-4px 0 12px;line-height:1.4;">Use uma fita métrica, sempre no mesmo ponto do corpo e de preferência pela manhã. Preencha só as que quiser acompanhar.</p>
   <div class="mz-grid" id="mz-fields"></div>
   <button class="btn-submit" style="margin-top:10px;" onclick="saveMeasures()">Salvar medidas</button>
+</div>
+</div>
+
+<!-- GPS: escolher atividade -->
+<div class="modal-overlay" id="modal-gps">
+<div class="modal" style="position:relative;">
+  <div class="modal-handle"></div>
+  <button class="modal-close" onclick="closeModal('modal-gps')">✕</button>
+  <div class="modal-title">📍 Atividade com GPS</div>
+  <div class="act-chips" style="grid-template-columns:repeat(3,1fr);">
+    <button type="button" class="act-chip" onclick="gpsStart('caminhada')"><span>🚶</span>Caminhada</button>
+    <button type="button" class="act-chip" onclick="gpsStart('corrida')"><span>🏃</span>Corrida</button>
+    <button type="button" class="act-chip" onclick="gpsStart('bicicleta')"><span>🚴</span>Bicicleta</button>
+  </div>
+  <p style="font-size:.8rem;color:var(--t2);line-height:1.45;">⚠️ Deixe o MounFit <b>aberto na tela</b> durante a atividade. Se você bloquear o celular ou abrir outro app, o GPS pausa até você voltar. O app mantém a tela acesa para você.</p>
+  <p style="font-size:.75rem;color:var(--t3);margin-top:8px;">Seu percurso fica salvo só neste aparelho.</p>
+</div>
+</div>
+
+<!-- GPS: rastreamento -->
+<div id="gps" role="dialog" aria-label="Atividade com GPS">
+  <div class="gps-top"><span class="gps-type" id="gps-type"></span><span class="gps-sig" id="gps-sig">Procurando GPS…</span></div>
+  <div class="gps-map"><canvas id="gps-canvas"></canvas><div class="gps-hint" id="gps-hint">Procurando o sinal do GPS…<br>Fique em um lugar aberto, longe de prédios altos.</div></div>
+  <div class="gps-big"><b id="gps-km">0,00</b><small>quilômetros</small></div>
+  <div class="gps-stats">
+    <div><b id="gps-time">00:00</b><small>tempo</small></div>
+    <div><b id="gps-pace">--</b><small id="gps-pace-lbl">ritmo (min/km)</small></div>
+    <div><b id="gps-kcal">0</b><small>kcal (aprox.)</small></div>
+  </div>
+  <div class="gps-warn" id="gps-warn"></div>
+  <div class="gps-btns">
+    <button class="gps-pause" id="gps-pausebtn" onclick="gpsTogglePause()">⏸ Pausar</button>
+    <button class="gps-stop" onclick="gpsFinish()">⏹ Finalizar</button>
+  </div>
+</div>
+
+<!-- GPS: ver percurso salvo -->
+<div class="modal-overlay" id="modal-route">
+<div class="modal" style="position:relative;">
+  <div class="modal-handle"></div>
+  <button class="modal-close" onclick="closeModal('modal-route')">✕</button>
+  <div class="modal-title" id="route-title">🗺️ Percurso</div>
+  <canvas id="route-canvas"></canvas>
+  <p style="font-size:.85rem;color:var(--t2);margin-top:10px;text-align:center;" id="route-sub"></p>
 </div>
 </div>
 
@@ -1810,7 +1882,8 @@ function dayKey(offset){const d=new Date();d.setDate(d.getDate()-offset);return 
 function actItem(a,d){
   const t=actOf(a.type);
   const extra=[a.min+' min',a.km?String(a.km).replace('.',',')+' km':'','~'+a.kcal+' kcal',a.time||''].filter(Boolean).join(' · ');
-  return `<div class="act-item"><div class="act-ic">${t.e}</div><div class="act-main"><div class="act-nm">${t.n}</div><div class="act-sub">${extra}</div></div><button class="act-del" onclick="delActivity(${Number(a.id)},'${d}')" aria-label="Remover">✕</button></div>`;
+  const rota=a.route&&a.route.length>1?`<button class="act-route" onclick="showRoute(${Number(a.id)},'${d}')">🗺️ Ver percurso</button>`:'';
+  return `<div class="act-item"><div class="act-ic">${t.e}</div><div class="act-main"><div class="act-nm">${t.n}${a.gps?' · 📍':''}</div><div class="act-sub">${extra}</div>${rota}</div><button class="act-del" onclick="delActivity(${Number(a.id)},'${d}')" aria-label="Remover">✕</button></div>`;
 }
 function renderActHome(){
   const el=document.getElementById('act-home');if(!el)return;
@@ -1838,6 +1911,207 @@ function renderActivity(){
     if(acts.length)h+=`<div style="font-size:.75rem;font-weight:700;color:var(--t3);margin:12px 0 2px;">${fmtDate(k)}</div>`+acts.map(a=>actItem(a,k)).join('');
   }
   document.getElementById('act-hist').innerHTML=h||'<div style="text-align:center;padding:14px;color:var(--t3);font-size:.85rem;">Nada registrado nos últimos 30 dias</div>';
+}
+
+// ===== Atividade com GPS =====
+// Funciona com o app aberto na tela. Pontos ruins (pouca precisao ou saltos impossiveis) sao ignorados.
+const GPS_MAX_SPEED={caminhada:4,corrida:8,bicicleta:22}; // metros por segundo
+const GPS_KEY='gps_live';
+let gps=null,gpsWatch=null,gpsTick=null,gpsWake=null;
+function haversine(a,b){
+  const R=6371000,r=Math.PI/180;
+  const dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1])*r;
+  const x=Math.sin(dLa/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(x)));
+}
+function openGpsChooser(){
+  if(!('geolocation' in navigator)){toast('Este aparelho não tem GPS disponível');return;}
+  const salvo=DB.g(GPS_KEY,null);
+  if(salvo&&salvo.type&&confirm('Você tem uma atividade com GPS em andamento. Quer continuar de onde parou?')){gpsResume(salvo);return;}
+  if(salvo)DB.s(GPS_KEY,null);
+  openModal('modal-gps');
+}
+function gpsStart(type){
+  closeModal('modal-gps');
+  const n=new Date();
+  gps={type,startedAt:Date.now(),hr:String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),
+       moving:0,lastTick:Date.now(),paused:false,dist:0,pts:[],last:null,gaps:0};
+  gpsOpen();
+}
+function gpsResume(s){
+  gps=s;gps.lastTick=Date.now();gps.paused=true;
+  gpsOpen();
+  gpsWarn('Atividade retomada. Toque em ▶ Continuar quando estiver pronto.');
+}
+function gpsOpen(){
+  const t=actOf(gps.type);
+  document.getElementById('gps-type').textContent=t.e+' '+t.n;
+  document.getElementById('gps-pace-lbl').textContent=gps.type==='bicicleta'?'velocidade (km/h)':'ritmo (min/km)';
+  document.getElementById('gps').classList.add('show');
+  gpsSetPauseBtn();
+  gpsWatchStart();
+  gpsKeepAwake();
+  clearInterval(gpsTick);
+  gpsTick=setInterval(gpsUpdateTime,1000);
+  gpsRender();
+}
+function gpsWatchStart(){
+  if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);
+  gpsWatch=navigator.geolocation.watchPosition(gpsOnPos,gpsOnErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+}
+function gpsOnErr(e){
+  const sig=document.getElementById('gps-sig');
+  if(e.code===1){
+    sig.textContent='GPS bloqueado';sig.className='gps-sig bad';
+    document.getElementById('gps-hint').innerHTML='O MounFit não tem permissão para usar sua localização.<br><br>Libere em <b>Configurações do celular → Localização</b> (ou no cadeado da barra do navegador) e tente de novo.';
+    document.getElementById('gps-hint').style.display='flex';
+  }else{
+    sig.textContent='Sinal fraco';sig.className='gps-sig bad';
+  }
+}
+function gpsWarn(t){document.getElementById('gps-warn').textContent=t||'';}
+function gpsOnPos(pos){
+  if(!gps)return;
+  const c=pos.coords,acc=c.accuracy||999;
+  const sig=document.getElementById('gps-sig');
+  sig.textContent=acc<=15?'GPS ótimo':acc<=30?'GPS bom':'Sinal fraco';
+  sig.className='gps-sig '+(acc<=30?'ok':'bad');
+  if(gps.paused||acc>35)return;
+  const p=[Math.round(c.latitude*1e6)/1e6,Math.round(c.longitude*1e6)/1e6,pos.timestamp||Date.now()];
+  if(!gps.last){gps.last=p;gps.pts.push(p);gpsSave();gpsRender();return;}
+  const d=haversine(gps.last,p),dt=Math.max(1,(p[2]-gps.last[2])/1000);
+  if(d<Math.max(4,acc*0.5))return; // parado ou oscilacao do GPS
+  if(d/dt>GPS_MAX_SPEED[gps.type]){ // salto impossivel: ignora
+    if(dt>30){gps.last=p;gps.gaps++;gps.pts.push(null,p);} // depois de uma pausa longa recomeca do ponto novo
+    return;
+  }
+  gps.dist+=d;gps.last=p;gps.pts.push(p);
+  gpsSave();gpsRender();
+}
+function gpsUpdateTime(){
+  if(!gps)return;
+  const now=Date.now();
+  if(!gps.paused)gps.moving+=now-gps.lastTick;
+  gps.lastTick=now;
+  gpsRender(true);
+  if(Math.round(gps.moving/1000)%10===0)gpsSave();
+}
+const fmtClock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0');};
+function gpsKcal(){return actKcal(gps.type,gps.moving/60000);}
+function gpsRender(soTempo){
+  if(!gps)return;
+  const km=gps.dist/1000;
+  document.getElementById('gps-time').textContent=fmtClock(gps.moving);
+  document.getElementById('gps-km').textContent=km.toFixed(2).replace('.',',');
+  document.getElementById('gps-kcal').textContent=gpsKcal();
+  let pace='--';
+  if(km>=0.05){
+    if(gps.type==='bicicleta')pace=(km/(gps.moving/3600000)).toFixed(1).replace('.',',');
+    else{const sPerKm=gps.moving/1000/km;pace=Math.floor(sPerKm/60)+':'+String(Math.round(sPerKm%60)).padStart(2,'0');}
+  }
+  document.getElementById('gps-pace').textContent=pace;
+  if(!soTempo)drawRoute(document.getElementById('gps-canvas'),gps.pts,true);
+}
+// Desenha o percurso (sem mapa de fundo): linha verde, inicio verde e posicao/fim em roxo.
+function drawRoute(cv,pts,live){
+  const hint=document.getElementById('gps-hint');
+  const valid=pts.filter(Boolean);
+  if(live&&hint)hint.style.display=valid.length?'none':'flex';
+  const W=cv.clientWidth||300,H=cv.clientHeight||200,dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  g.fillStyle='#1e293b';g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(148,163,184,.12)';g.lineWidth=1;
+  for(let x=0;x<W;x+=28){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}
+  for(let y=0;y<H;y+=28){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  if(!valid.length)return;
+  const lat0=valid[0][0]*Math.PI/180;
+  const xy=p=>[p[1]*Math.cos(lat0),p[0]];
+  const P=valid.map(xy);
+  let mnx=Math.min(...P.map(p=>p[0])),mxx=Math.max(...P.map(p=>p[0])),mny=Math.min(...P.map(p=>p[1])),mxy=Math.max(...P.map(p=>p[1]));
+  const span=Math.max(mxx-mnx,mxy-mny,0.0009);
+  const pad=26,sc=Math.min((W-2*pad),(H-2*pad))/span;
+  const cx=(mnx+mxx)/2,cy=(mny+mxy)/2;
+  const tx=p=>{const q=xy(p);return[W/2+(q[0]-cx)*sc,H/2-(q[1]-cy)*sc];};
+  g.strokeStyle='#10b981';g.lineWidth=5;g.lineCap='round';g.lineJoin='round';
+  g.beginPath();let pen=false;
+  for(const p of pts){if(!p){pen=false;continue;}const[x,y]=tx(p);if(pen)g.lineTo(x,y);else{g.moveTo(x,y);pen=true;}}
+  g.stroke();
+  const[sx,sy]=tx(valid[0]);g.fillStyle='#10b981';g.beginPath();g.arc(sx,sy,7,0,Math.PI*2);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+  const[ex,ey]=tx(valid[valid.length-1]);g.fillStyle='#a78bfa';g.beginPath();g.arc(ex,ey,live?9:7,0,Math.PI*2);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke();
+}
+function gpsSetPauseBtn(){
+  const b=document.getElementById('gps-pausebtn');
+  b.textContent=gps&&gps.paused?'▶ Continuar':'⏸ Pausar';
+  b.className=gps&&gps.paused?'gps-go':'gps-pause';
+}
+function gpsTogglePause(){
+  if(!gps)return;
+  gps.paused=!gps.paused;
+  gps.lastTick=Date.now();
+  if(!gps.paused){
+    if(gps.last){gps.pts.push(null);gps.last=null;} // nao liga o trecho feito em pausa
+    gpsWarn('');
+  }
+  gpsSetPauseBtn();gpsSave();
+}
+async function gpsKeepAwake(){
+  try{if('wakeLock' in navigator&&document.visibilityState==='visible'){gpsWake=await navigator.wakeLock.request('screen');}}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!gps)return;
+  if(document.visibilityState==='visible'){
+    gpsKeepAwake();gpsWatchStart();
+    gpsWarn('O GPS pausou enquanto o app ficou fora da tela. Mantenha o MounFit aberto.');
+  }else gpsSave();
+});
+function gpsSave(){if(gps)DB.s(GPS_KEY,gps);}
+function gpsClose(){
+  if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);
+  gpsWatch=null;clearInterval(gpsTick);gpsTick=null;
+  try{if(gpsWake)gpsWake.release();}catch(e){}
+  gpsWake=null;
+  document.getElementById('gps').classList.remove('show');
+  DB.s(GPS_KEY,null);
+  gps=null;
+}
+// Mantem no maximo ~300 pontos para guardar o percurso.
+function thinRoute(pts){
+  const out=[];const step=Math.max(1,Math.ceil(pts.filter(Boolean).length/300));let i=0;
+  for(const p of pts){if(!p){if(out.length&&out[out.length-1]!==null)out.push(null);continue;}if(i%step===0)out.push([p[0],p[1]]);i++;}
+  const v=pts.filter(Boolean);
+  if(v.length){const l=v[v.length-1];const o=out.filter(Boolean);const lo=o[o.length-1];if(!lo||lo[0]!==l[0]||lo[1]!==l[1])out.push([l[0],l[1]]);}
+  while(out.length&&out[out.length-1]===null)out.pop();
+  return out;
+}
+function gpsFinish(){
+  if(!gps)return;
+  gpsUpdateTime();
+  const min=Math.round(gps.moving/60000);
+  const km=Math.round(gps.dist/100)/10;
+  if(min<1&&km<0.1){
+    if(confirm('A atividade teve menos de 1 minuto. Descartar sem salvar?'))gpsClose();
+    return;
+  }
+  if(!confirm(`Finalizar e salvar?\n${fmtClock(gps.moving)} · ${km.toFixed(1).replace('.',',')} km`))return;
+  const t=gps.type,hr=gps.hr,route=thinRoute(gps.pts);
+  const log=getLog();
+  if(!log.acts)log.acts=[];
+  log.acts.push({id:Date.now(),type:t,min:Math.max(1,min),km,kcal:actKcal(t,Math.max(1,min)),time:hr,gps:true,route});
+  saveLog(log);
+  gpsClose();
+  renderHome();
+  if(curScreen==='activity')renderActivity();
+  celebrate(actOf(t).e,'Atividade concluída!',`${km.toFixed(2).replace('.',',')} km em ${fmtClock(Math.max(1,min)*60000)}. Mandou bem! 🔥`);
+}
+function showRoute(id,d){
+  const a=(getLog(d).acts||[]).find(x=>x.id===id);
+  if(!a||!a.route)return;
+  const t=actOf(a.type);
+  document.getElementById('route-title').textContent=`${t.e} ${t.n} · ${fmtDate(d)}`;
+  document.getElementById('route-sub').textContent=`${String(a.km).replace('.',',')} km · ${a.min} min · ~${a.kcal} kcal`;
+  openModal('modal-route');
+  requestAnimationFrame(()=>drawRoute(document.getElementById('route-canvas'),a.route,false));
 }
 
 // ===== Medidas do corpo =====
