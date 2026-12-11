@@ -352,9 +352,9 @@ hr.div{border:none;border-top:1px solid var(--bdr);margin:14px 0;}
   <div class="ob-infobox" id="pw-offer"><h3 id="pw-offer-title">MounFit · R$ 29,90/mês</h3><p>Meta de proteína, controle de água, evolução do peso e lembrete da dose do Mounjaro. Cancele quando quiser.</p></div>
   <div class="gate-msg" id="pw-msg" role="status"></div>
   <div class="ob-actions">
-    <button class="btn-p" id="pw-trial" onclick="startTrial()" style="display:none">Experimentar 5 dias grátis</button>
-    <a class="btn-p" id="pw-buy" href="https://pay.cakto.com.br/qtpinsp_1328382" target="_blank" rel="noopener">Assinar agora · R$ 29,90/mês</a>
-    <p class="pw-hint" id="pw-hint">Já assinou? Entre com o mesmo e-mail da compra. A liberação leva até um minuto.</p>
+    <button class="btn-p" id="pw-trial" onclick="startTrial()" style="display:none">Experimentar 3 dias grátis</button>
+    <a class="btn-p" id="pw-buy" href="https://pay.cakto.com.br/qtpinsp_1328382" target="_blank" rel="noopener" onclick="payStarted()">Assinar agora · R$ 29,90/mês</a>
+    <p class="pw-hint" id="pw-hint">Pague com o mesmo e-mail desta conta. Assim que o pagamento for aprovado, o app libera sozinho.</p>
     <button class="linkbtn" id="pw-recheck" onclick="recheckAccess()">Já assinei, verificar de novo</button>
     <button class="linkbtn" onclick="doLogout()">Sair e entrar com outro e-mail</button>
   </div>
@@ -948,7 +948,7 @@ function obFinish(){
 const SUPABASE_URL='https://wdsvsfcicgicjjgwogda.supabase.co';
 const SUPABASE_KEY='sb_publishable_vjnDDCk690_V0fKP1k_pSg_bG4b9-XQ'; // chave publica, segura no navegador
 const CHECKOUT_URL='https://pay.cakto.com.br/qtpinsp_1328382'; // link de pagamento da Cakto (o do banco tem prioridade)
-const TRIAL_DAYS=5;
+const TRIAL_DAYS=3;
 const APP_URL=location.origin+location.pathname.replace(/index\.html$/,'');
 // Versao da Play Store (aberta com ?app=android): por regra do Google, nao mostra
 // preco nem botao de compra externa. Fica gravado no aparelho para as proximas aberturas.
@@ -1097,7 +1097,7 @@ function renderTrialBar(){
   if(hasAccess(accessRow)||!trialActive(trialRow)){el.innerHTML='';return;}
   const d=trialDaysLeft(trialRow);
   const txt=d<=1?'Último dia do seu teste grátis':`Teste grátis: faltam ${d} dias`;
-  const link=STORE_MODE?'':`<a href="${CHECKOUT_URL}" target="_blank" rel="noopener">Assinar</a>`;
+  const link=STORE_MODE?'':`<a href="${CHECKOUT_URL}" target="_blank" rel="noopener" onclick="payStarted()">Assinar</a>`;
   el.innerHTML=`<div class="trial-bar"><span>⏳ ${txt}</span>${link}</div>`;
 }
 
@@ -1154,16 +1154,17 @@ function showPaywall(row,offline,trial){
     buy.style.display='none';
     document.getElementById('pw-offer').style.display=canTrial?'block':'none';
     if(canTrial)document.getElementById('pw-offer-title').textContent=TRIAL_DAYS+' dias grátis';
-    hint.textContent=canTrial?'Já é assinante? Entre com o mesmo e-mail da sua assinatura.':'Este app é para assinantes do MounFit. Entre com o mesmo e-mail da sua assinatura. Se você acabou de assinar, a liberação acontece em até um minuto.';
+    hint.textContent=canTrial?'Já é assinante? Entre com o mesmo e-mail da sua assinatura.':'Este app é para assinantes do MounFit. Entre com o mesmo e-mail da sua assinatura. Se você acabou de assinar, a liberação é automática em poucos segundos.';
   }else{
     document.getElementById('pw-offer').style.display='block';
     buy.href=CHECKOUT_URL;
     buy.style.display=offline&&!row&&!trial?'none':'block';
-    hint.textContent='Já assinou? Entre com o mesmo e-mail da compra. A liberação leva até um minuto.';
+    hint.textContent='Pague com o mesmo e-mail desta conta ('+(currentUser?currentUser.email:'')+'). Assim que o pagamento for aprovado, o app libera sozinho, em poucos segundos.';
     loadCheckoutUrl().then(u=>{if(u)buy.href=u;});
   }
   gateMsg('pw-msg','');
   showGate('gate-paywall');
+  if(!offline)watchPayment();
 }
 
 // O link de pagamento fica no banco (tabela app_config), para poder ser
@@ -1176,6 +1177,54 @@ async function loadCheckoutUrl(){
   }catch(e){}
   return CAKTO_LINK.test(CHECKOUT_URL)?CHECKOUT_URL:'';
 }
+
+// LIBERACAO AUTOMATICA APOS O PAGAMENTO
+// A Cakto avisa o servidor (cakto-webhook) assim que o pagamento e aprovado.
+// Enquanto a tela de assinatura esta aberta, o app consulta o servidor sozinho
+// (a cada 4 s nos 20 min depois de clicar em Assinar, senao a cada 15 s)
+// e na hora em que a pessoa volta para o app. Achou a assinatura: libera.
+let payWatchT=null,payFastUntil=0,payChecking=false;
+function paywallOpen(){return document.getElementById('gate-paywall').classList.contains('active');}
+function payStarted(){payFastUntil=Date.now()+20*60000;if(paywallOpen())watchPayment();}
+function stopPayWatch(){if(payWatchT){clearTimeout(payWatchT);payWatchT=null;}}
+function watchPayment(){
+  stopPayWatch();
+  const fast=()=>Date.now()<payFastUntil;
+  const tick=async()=>{
+    payWatchT=null;
+    if(!paywallOpen()||!currentUser)return;
+    if(document.visibilityState==='visible'||fast()){if(await quickAccessCheck())return;}
+    payWatchT=setTimeout(tick,fast()?4000:15000);
+  };
+  payWatchT=setTimeout(tick,fast()?2000:8000);
+}
+// Consulta so a assinatura (rapido). Devolve true se liberou.
+async function quickAccessCheck(){
+  if(payChecking||!sb||!currentUser)return false;
+  payChecking=true;
+  try{
+    const {data,error}=await sb.from('subscriptions').select('status,access_until').maybeSingle();
+    if(error||!hasAccess(data))return false;
+    const blocked=paywallOpen();
+    accessRow=data;
+    const c=DB.g('access_cache',null)||{};
+    DB.s('access_cache',{row:data,trial:c.trial||trialRow||null,at:Date.now()});
+    payFastUntil=0;
+    if(blocked){stopPayWatch();initApp();toast('Pagamento confirmado! Seu MounFit está liberado 🎉');}
+    else{renderTrialBar();toast('Assinatura confirmada! Obrigado 💜');}
+    return true;
+  }catch(e){return false;}
+  finally{payChecking=false;}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'||!currentUser||recovering)return;
+  if(paywallOpen()){quickAccessCheck();return;}
+  // Dentro do app em teste gratis: confere se ja pagou e se o teste acabou.
+  if(!hasAccess(accessRow)&&trialRow){
+    if(!trialActive(trialRow))afterLogin();
+    else quickAccessCheck();
+  }
+});
 
 async function recheckAccess(){
   const btn=document.getElementById('pw-recheck');
