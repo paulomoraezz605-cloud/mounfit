@@ -1,0 +1,15 @@
+{
+  "appId": "br.com.mounfit.app",
+  "appName": "MounFit",
+  "webDir": "www",
+  "backgroundColor": "#7c3aed",
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#f5f3ff",
+    "scheme": "MounFit",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#7c3aed" }
+  }
+}
