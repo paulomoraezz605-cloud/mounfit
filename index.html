@@ -615,7 +615,7 @@ hr.div{border:none;border-top:1px solid var(--bdr);margin:14px 0;}
     <div class="mb12">
       <div class="sec-title">ℹ️ App</div>
       <div>
-        <div class="si" onclick="openInstall()"><div class="si-icon" style="background:var(--bl);">📲</div><div style="flex:1"><div class="si-label">Instalar no celular</div><div class="si-val">Como adicionar à tela inicial</div></div><span class="si-arr">›</span></div>
+        <div class="si" id="si-install" onclick="openInstall()"><div class="si-icon" style="background:var(--bl);">📲</div><div style="flex:1"><div class="si-label">Instalar no celular</div><div class="si-val">Como adicionar à tela inicial</div></div><span class="si-arr">›</span></div>
         <div class="si" onclick="location.href='privacidade.html'"><div class="si-icon" style="background:var(--pl);">🔒</div><div style="flex:1"><div class="si-label">Política de privacidade</div><div class="si-val">Como tratamos seus dados</div></div><span class="si-arr">›</span></div>
         <div class="si" onclick="clearData()"><div class="si-icon" style="background:#fee2e2;">🗑️</div><div style="flex:1"><div class="si-label" style="color:var(--r)">Apagar todos os dados</div><div class="si-val">Apaga os registros deste aparelho</div></div><span class="si-arr">›</span></div>
         <div class="si" onclick="deleteAccount()"><div class="si-icon" style="background:#fee2e2;">⛔</div><div style="flex:1"><div class="si-label" style="color:var(--r)">Excluir minha conta</div><div class="si-val">Apaga sua conta e seus registros</div></div><span class="si-arr">›</span></div>
@@ -843,7 +843,7 @@ const DB={
   s(k,v){try{localStorage.setItem(this.p()+k,JSON.stringify(v));}catch{}}
 };
 const getProfile=()=>DB.g('profile',null);
-const saveProfile=p=>DB.s('profile',p);
+const saveProfile=p=>{DB.s('profile',p);if(typeof nativeSyncReminders==='function')nativeSyncReminders();};
 // Data no fuso do aparelho (toISOString usaria o horario de Londres e virava o dia as 20h no Brasil).
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const getLog=(d=null)=>DB.g('log_'+(d||today()),{meals:[],water:0,wlog:[]});
@@ -949,11 +949,19 @@ const SUPABASE_URL='https://wdsvsfcicgicjjgwogda.supabase.co';
 const SUPABASE_KEY='sb_publishable_vjnDDCk690_V0fKP1k_pSg_bG4b9-XQ'; // chave publica, segura no navegador
 const CHECKOUT_URL='https://pay.cakto.com.br/qtpinsp_1328382'; // link de pagamento da Cakto (o do banco tem prioridade)
 const TRIAL_DAYS=3;
-const APP_URL=location.origin+location.pathname.replace(/index\.html$/,'');
+// App de iPhone (Capacitor): os arquivos rodam dentro do app, entao os links
+// dos e-mails (confirmar conta, nova senha) apontam para o site.
+const NATIVE=(()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());}catch(e){return false;}})();
+const NATIVE_OS=NATIVE?Capacitor.getPlatform():'';
+const WEB_URL='https://paulomoraezz605-cloud.github.io/mounfit/';
+const APP_URL=NATIVE?WEB_URL:location.origin+location.pathname.replace(/index\.html$/,'');
+function nativePlugin(name){try{return NATIVE&&Capacitor.registerPlugin?Capacitor.registerPlugin(name):null;}catch(e){return null;}}
+const LNotif=nativePlugin('LocalNotifications'),Haptic=nativePlugin('Haptics'),KeepAwake=nativePlugin('KeepAwake');
 // Versao da Play Store (aberta com ?app=android): por regra do Google, nao mostra
 // preco nem botao de compra externa. Fica gravado no aparelho para as proximas aberturas.
 const STORE_MODE=(()=>{
   try{
+    if(NATIVE_OS==='ios')return 'ios';
     if(new URLSearchParams(location.search).get('app')==='android'||document.referrer.startsWith('android-app://'))localStorage.setItem('mf_store_mode','android');
     return localStorage.getItem('mf_store_mode')||'';
   }catch(e){return '';}
@@ -1797,7 +1805,7 @@ function renderSettings(){
     subTxt='Teste grátis · termina em '+new Date(trialRow.ends_at).toLocaleDateString('pt-BR');
   }
   document.getElementById('si-sub').textContent=subTxt;
-  const perm='Notification' in window?Notification.permission:'denied';
+  const perm=NATIVE?DB.g('notif_native','default'):('Notification' in window?Notification.permission:'denied');
   document.getElementById('si-notif').textContent=perm==='granted'?'✓ Ativadas':perm==='denied'?'Bloqueadas':'Toque para ativar';
   const mj=p.mounjaro;
   if(mj){
@@ -2105,6 +2113,7 @@ function gpsTogglePause(){
   gpsSetPauseBtn();gpsSave();
 }
 async function gpsKeepAwake(){
+  try{if(KeepAwake){await KeepAwake.keepAwake();gpsWake={release:()=>KeepAwake.allowSleep()};return;}}catch(e){}
   try{if('wakeLock' in navigator&&document.visibilityState==='visible'){gpsWake=await navigator.wakeLock.request('screen');}}catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{
@@ -2260,7 +2269,7 @@ function celebrate(emoji,title,sub){
   document.getElementById('cel-sub').textContent=sub;
   const box=document.getElementById('celebrate');
   box.classList.add('show');
-  try{if(navigator.vibrate)navigator.vibrate([80,60,80,60,160]);}catch(e){}
+  try{if(Haptic)Haptic.notification({type:'SUCCESS'});else if(navigator.vibrate)navigator.vibrate([80,60,80,60,160]);}catch(e){}
   clearTimeout(_celTimer);
   _celTimer=setTimeout(closeCelebrate,4500);
   const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2317,7 +2326,19 @@ function saveGoals(){
   const p=getProfile();p.proteinGoal=pt;p.waterGoal=wt;saveProfile(p);
   closeModal('modal-goals');renderHome();renderSettings();toast('Metas atualizadas! 🎯');
 }
-function toggleNotif(){
+async function toggleNotif(){
+  if(NATIVE){
+    if(!LNotif){toast('Notificações indisponíveis');return;}
+    try{
+      const r=await LNotif.requestPermissions();
+      const ok=r&&r.display==='granted';
+      DB.s('notif_native',ok?'granted':'denied');
+      toast(ok?'🔔 Notificações ativadas!':'Bloqueadas. Ative em Ajustes > Notificações > MounFit.');
+      if(ok)nativeSyncReminders();
+    }catch(e){toast('Não foi possível ativar as notificações.');}
+    if(curScreen==='settings')renderSettings();
+    return;
+  }
   if(!('Notification' in window)){toast('Notificações não suportadas');return;}
   Notification.requestPermission().then(p=>{
     toast(p==='granted'?'🔔 Notificações ativadas!':'Bloqueadas. Ative nas configurações do navegador.');
@@ -2367,7 +2388,40 @@ function notify(title,body){
     try{new Notification(title,opts);}catch(e){}
   }
 }
+// No iPhone (app nativo) os lembretes sao agendados no sistema: tocam mesmo
+// com o app fechado. Reagendados sempre que o perfil muda.
+const NOTIF_DOSE_ID=1, NOTIF_WATER_IDS=[101,102,103,104,105,106,107];
+const WATER_HOURS=[8,10,12,14,16,18,20];
+let _nsT=null;
+function nativeSyncReminders(){
+  if(!NATIVE||!LNotif)return;
+  clearTimeout(_nsT);
+  _nsT=setTimeout(async()=>{
+    try{
+      if(DB.g('notif_native','default')!=='granted')return;
+      const ids=[NOTIF_DOSE_ID,...NOTIF_WATER_IDS].map(id=>({id}));
+      await LNotif.cancel({notifications:ids});
+      const p=getProfile();if(!p)return;
+      const list=[];
+      const mj=p.mounjaro;
+      if(mj&&mj.time&&mj.day!==undefined&&mj.day!==''){
+        const[h,m]=String(mj.time).split(':').map(Number);
+        list.push({id:NOTIF_DOSE_ID,title:'💉 Hora do Mounjaro!',body:`Hoje é dia da sua dose de Mounjaro ${mj.dose||''}. Não esqueça!`.replace('  ',' '),
+          schedule:{on:{weekday:parseInt(mj.day)+1,hour:h,minute:m},allowWhileIdle:true}});
+      }
+      WATER_HOURS.forEach((h,i)=>list.push({id:NOTIF_WATER_IDS[i],title:'💧 Hora de beber água',
+        body:`Sua meta de hoje é ${p.waterGoal||2000} ml. Registre no MounFit!`,schedule:{on:{hour:h,minute:0}}}));
+      await LNotif.schedule({notifications:list});
+    }catch(e){console.warn('lembretes',e);}
+  },400);
+}
 function startReminders(){
+  if(NATIVE){
+    const el=document.getElementById('si-install');if(el)el.style.display='none';
+    nativeSyncReminders();
+    return;
+  }
+  if(!('Notification' in window))return;
   // Check every minute for Mounjaro dose time
   setInterval(()=>{
     const p=getProfile();if(!p||!p.mounjaro)return;
@@ -2400,7 +2454,7 @@ function startReminders(){
 // =============================================
 boot();
 
-if('serviceWorker' in navigator){
+if('serviceWorker' in navigator&&!NATIVE){
   window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 }
 </script>
