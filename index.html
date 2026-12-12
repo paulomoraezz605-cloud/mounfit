@@ -957,12 +957,15 @@ const WEB_URL='https://paulomoraezz605-cloud.github.io/mounfit/';
 const APP_URL=NATIVE?WEB_URL:location.origin+location.pathname.replace(/index\.html$/,'');
 function nativePlugin(name){try{return NATIVE&&Capacitor.registerPlugin?Capacitor.registerPlugin(name):null;}catch(e){return null;}}
 const LNotif=nativePlugin('LocalNotifications'),Haptic=nativePlugin('Haptics'),KeepAwake=nativePlugin('KeepAwake');
-// Versao da Play Store (aberta com ?app=android): por regra do Google, nao mostra
+// Versao da Play Store (aberta com ?app=play): por regra do Google, nao mostra
 // preco nem botao de compra externa. Fica gravado no aparelho para as proximas aberturas.
+// O APK baixado do nosso site (?app=android) vende normalmente, com o botao Assinar.
+// (Antes o APK tambem escondia a compra: quem terminava o teste ficava sem como assinar.)
 const STORE_MODE=(()=>{
   try{
     if(NATIVE_OS==='ios')return 'ios';
-    if(new URLSearchParams(location.search).get('app')==='android'||document.referrer.startsWith('android-app://'))localStorage.setItem('mf_store_mode','android');
+    if(localStorage.getItem('mf_store_mode')==='android')localStorage.removeItem('mf_store_mode');
+    if(new URLSearchParams(location.search).get('app')==='play')localStorage.setItem('mf_store_mode','play');
     return localStorage.getItem('mf_store_mode')||'';
   }catch(e){return '';}
 })();
