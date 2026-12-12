@@ -1,0 +1,36 @@
+name: App iPhone
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ios-app/**'
+      - '.github/workflows/ios.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Montar e compilar
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: bash ios-app/ci-build.sh
+      - name: Publicar fotos da tela no ramo ios-shots
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && cp -R ios-app/shots/. /tmp/shots/ 2>/dev/null || true
+          cd /tmp/shots
+          echo "${{ job.status }} run ${{ github.run_number }}" > status.txt
+          git init -q -b ios-shots
+          git config user.email "actions@github.com"; git config user.name "github-actions"
+          git add -A && git commit -qm "Fotos do app iPhone (run ${{ github.run_number }})"
+          git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ios-shots
