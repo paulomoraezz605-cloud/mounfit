@@ -23,14 +23,19 @@ jobs:
       - name: Montar e compilar
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-        run: bash ios-app/ci-build.sh
+        run: bash ios-app/ci-build.sh 2>&1 | tee ios-app/shots-log.txt; exit ${PIPESTATUS[0]}
       - name: Publicar fotos da tela no ramo ios-shots
         if: always()
         run: |
           mkdir -p /tmp/shots && cp -R ios-app/shots/. /tmp/shots/ 2>/dev/null || true
+          tail -150 ios-app/shots-log.txt > /tmp/shots/log.txt 2>/dev/null || true
           cd /tmp/shots
           echo "${{ job.status }} run ${{ github.run_number }}" > status.txt
           git init -q -b ios-shots
           git config user.email "actions@github.com"; git config user.name "github-actions"
           git add -A && git commit -qm "Fotos do app iPhone (run ${{ github.run_number }})"
-          git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ios-shots
+          for i in 1 2 3 4 5 6; do
+            git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ios-shots && exit 0
+            echo "tentativa $i falhou, tentando de novo"; sleep 20
+          done
+          exit 1
