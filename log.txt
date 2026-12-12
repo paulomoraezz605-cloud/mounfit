@@ -1,0 +1,150 @@
+[warn] @capacitor-community/keep-awake is built for Capacitor 8, it might cause issues
+[info] Writing Package.swift
+[info] Found 3 Capacitor plugins for ios:
+       @capacitor-community/keep-awake@8.0.1
+       @capacitor/haptics@9.0.0
+       @capacitor/local-notifications@9.0.0
+✔ update ios in 15.90ms
+[success] ios platform added!
+Follow the Developer Workflow guide to get building:
+https://capacitorjs.com/docs/basics/workflow
+Generating assets for ios
+CREATE ios icon /Users/runner/work/mounfit/mounfit/ios-app/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png (29.07 KB)
+CREATE ios splash /Users/runner/work/mounfit/mounfit/ios-app/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany.png (111.43 KB)
+CREATE ios splash /Users/runner/work/mounfit/mounfit/ios-app/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany.png (111.43 KB)
+CREATE ios splash /Users/runner/work/mounfit/mounfit/ios-app/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany.png (111.43 KB)
+CREATE ios splash-dark /Users/runner/work/mounfit/mounfit/ios-app/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany-dark.png (111.43 KB)
+CREATE ios splash-dark /Users/runner/work/mounfit/mounfit/ios-app/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany-dark.png (111.43 KB)
+CREATE ios splash-dark /Users/runner/work/mounfit/mounfit/ios-app/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany-dark.png (111.43 KB)
+
+
+Totals:
+ios: 7 generated, 697.64 KB total
+✔ Copying web assets from www to ios/App/App/public in 15.73ms
+✔ Creating capacitor.config.json in ios/App/App in 1.11ms
+✔ copy ios in 23.71ms
+✔ Updating iOS plugins in 393.08μs
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 3 Capacitor plugins for ios:
+       @capacitor-community/keep-awake@8.0.1
+       @capacitor/haptics@9.0.0
+       @capacitor/local-notifications@9.0.0
+✔ update ios in 21.28ms
+[info] Sync finished in 0.063s
+== Compilar para o simulador ==
+2026-12-12 00:26:38.002 xcodebuild[1290:6400] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+
+CopySwiftLibs /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/mounfit/mounfit/ios-app/ios/App
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app/App --scan-folder /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app/Frameworks --scan-folder /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app/PlugIns --scan-folder /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app/SystemExtensions --scan-folder /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.3.7003.10.JcY8uE/Metal.xctoolchain --toolchain /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Intermediates.noindex/App.build/Release-iphonesimulator/App.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
+
+GenerateDSYMFile /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app.dSYM /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app/App (in target 'App' from project 'App')
+    cd /Users/runner/work/mounfit/mounfit/ios-app/ios/App
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app/App -o /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app.dSYM
+
+AppIntentsSSUTraining (in target 'App' from project 'App')
+    cd /Users/runner/work/mounfit/mounfit/ios-app/ios/App
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app/Info.plist --temp-dir-path /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Intermediates.noindex/App.build/Release-iphonesimulator/App.build/ssu --bundle-id br.com.mounfit.app --product-path /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app --extracted-metadata-path /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app/Metadata.appintents --metadata-file-list /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Intermediates.noindex/App.build/Release-iphonesimulator/App.build/App.DependencyMetadataFileList --archive-ssu-assets
+2026-12-12 00:27:34.956 appintentsnltrainingprocessor[3362:13671] Parsing options for appintentsnltrainingprocessor
+2026-12-12 00:27:34.958 appintentsnltrainingprocessor[3362:13671] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/mounfit/mounfit/ios-app/ios/App
+    builtin-RegisterExecutionPolicyException /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app
+
+Validate /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/mounfit/mounfit/ios-app/ios/App
+    builtin-validationUtility /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app -validate-for-store -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/mounfit/mounfit/ios-app/ios/App
+    /usr/bin/touch -c /Users/runner/work/mounfit/mounfit/ios-app/build/Build/Products/Release-iphonesimulator/App.app
+
+** BUILD SUCCEEDED **
+
+== Abrir no simulador e fotografar a tela ==
+Monitoring boot status for iPhone 16 Pro Max (99B8FA4D-1C76-40D7-89AA-3B8097F281DE).
+[2026-12-12 00:28:17 +0000] Status=2, isTerminal=NO, Elapsed=00:37.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:25 seconds
+
+[2026-12-12 00:28:18 +0000] Status=2, isTerminal=NO, Elapsed=00:38.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:26 seconds
+
+[2026-12-12 00:28:19 +0000] Status=2, isTerminal=NO, Elapsed=00:39.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:27 seconds
+
+[2026-12-12 00:28:20 +0000] Status=2, isTerminal=NO, Elapsed=00:40.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:28 seconds
+
+[2026-12-12 00:28:21 +0000] Status=2, isTerminal=NO, Elapsed=00:41.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:29 seconds
+
+[2026-12-12 00:28:22 +0000] Status=2, isTerminal=NO, Elapsed=00:42.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:30 seconds
+
+[2026-12-12 00:28:23 +0000] Status=2, isTerminal=NO, Elapsed=00:43.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:31 seconds
+
+[2026-12-12 00:28:26 +0000] Status=2, isTerminal=NO, Elapsed=00:46.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:32 seconds
+
+[2026-12-12 00:28:29 +0000] Status=2, isTerminal=NO, Elapsed=00:49.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.appleaccount.mergebuddyprovisioningresponse.migrator (MergeBuddyProvisioningResponse.migrator)
+		Migration Elapsed:00:35 seconds
+
+[2026-12-12 00:28:30 +0000] Status=4, isTerminal=NO, Elapsed=00:50.
+	Waiting on System App
+
+[2026-12-12 00:28:30 +0000] Status=4, isTerminal=NO, Elapsed=00:51.
+	Waiting on System App
+
+[2026-12-12 00:28:31 +0000] Status=4, isTerminal=NO, Elapsed=00:51.
+	Waiting on System App
+
+[2026-12-12 00:28:33 +0000] Status=4, isTerminal=NO, Elapsed=00:53.
+	Waiting on System App
+
+[2026-12-12 00:28:33 +0000] Status=4, isTerminal=NO, Elapsed=00:54.
+	Waiting on System App
+
+[2026-12-12 00:28:34 +0000] Status=4, isTerminal=NO, Elapsed=00:54.
+	Waiting on System App
+
+[2026-12-12 00:28:35 +0000] Status=4, isTerminal=NO, Elapsed=00:55.
+	Waiting on System App
+
+[2026-12-12 00:28:36 +0000] Status=4, isTerminal=NO, Elapsed=00:56.
+	Waiting on System App
+
+[2026-12-12 00:28:37 +0000] Status=4, isTerminal=NO, Elapsed=00:57.
+	Waiting on System App
+
+[2026-12-12 00:28:38 +0000] Status=4, isTerminal=NO, Elapsed=00:58.
+	Waiting on System App
+
+[2026-12-12 00:28:45 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:05.
+	Finished
+
+br.com.mounfit.app: 5197
+Detected file type 'PNG' from extension
+Wrote screenshot to: shots/01-abertura.png
+OK
