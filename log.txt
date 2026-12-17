@@ -1,0 +1,136 @@
+== Xcode ==
+Xcode 26.3
+Build version 17C529
+== Dependencias ==
+
+added 149 packages in 9s
+== Arquivos do app ==
+== Projeto iOS ==
+✔ Adding native Xcode project in ios in 54.24ms
+✔ add in 54.84ms
+✔ Copying web assets from www to ios/App/App/public in 9.00ms
+✔ Creating capacitor.config.json in ios/App/App in 1.13ms
+✔ copy ios in 37.14ms
+✔ Updating iOS plugins in 2.05ms
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[warn] @capacitor-community/keep-awake is built for Capacitor 8, it might cause issues
+[info] Writing Package.swift
+[info] Found 3 Capacitor plugins for ios:
+       @capacitor-community/keep-awake@8.0.1
+       @capacitor/haptics@9.0.0
+       @capacitor/local-notifications@9.0.0
+✔ update ios in 44.73ms
+[success] ios platform added!
+Follow the Developer Workflow guide to get building:
+https://capacitorjs.com/docs/basics/workflow
+== Partes nativas (link de compra externa no Brasil) ==
+nativo adicionado
+-- onde a tela principal e criada:
+ios/App/App/CapacitorView.swift
+ajustado: ios/App/App/CapacitorView.swift
+4:public struct CapacitorView: UIViewControllerRepresentable {
+5:    public func makeUIViewController(context: Context) -> CAPBridgeViewController {
+6:        MainViewController()
+9:    public func updateUIViewController(_ vc: CAPBridgeViewController, context: Context) {}
+Generating assets for ios
+CREATE ios icon /Users/runner/work/mounfit/mounfit/ios-app/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png (29.07 KB)
+CREATE ios splash /Users/runner/work/mounfit/mounfit/ios-app/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany.png (111.43 KB)
+CREATE ios splash /Users/runner/work/mounfit/mounfit/ios-app/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany.png (111.43 KB)
+CREATE ios splash /Users/runner/work/mounfit/mounfit/ios-app/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany.png (111.43 KB)
+CREATE ios splash-dark /Users/runner/work/mounfit/mounfit/ios-app/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany-dark.png (111.43 KB)
+CREATE ios splash-dark /Users/runner/work/mounfit/mounfit/ios-app/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany-dark.png (111.43 KB)
+CREATE ios splash-dark /Users/runner/work/mounfit/mounfit/ios-app/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany-dark.png (111.43 KB)
+
+
+Totals:
+ios: 7 generated, 697.64 KB total
+✔ Copying web assets from www to ios/App/App/public in 14.01ms
+✔ Creating capacitor.config.json in ios/App/App in 1.76ms
+✔ copy ios in 45.05ms
+✔ Updating iOS plugins in 2.34ms
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 3 Capacitor plugins for ios:
+       @capacitor-community/keep-awake@8.0.1
+       @capacitor/haptics@9.0.0
+       @capacitor/local-notifications@9.0.0
+✔ update ios in 74.02ms
+[info] Sync finished in 0.155s
+== Gerar e enviar para o App Store Connect (TestFlight) ==
+-- certificado e perfil de distribuicao (API da Apple)
+certificado criado H6F23RPMH4 Apple Distribution: Paulo Henrique Casco de Moraes
+perfil criado T9F9T9V23U 58cb6906-7336-41c9-bd4f-2b56c9be0ef6
+-- chaveiro temporario
+1 certificate imported.
+1 identity imported.
+  1) 27E41C1A1524A42ACD5ECC4E29175B36F6CB6172 "Apple Distribution: Paulo Henrique Casco de Moraes (GBP4LT2244)"
+     1 valid identities found
+assinatura manual: MounFit CI AppStore
+nativo adicionado
+2026-12-17 18:34:54.731 xcodebuild[3060:12400] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+    cd /Users/runner/work/mounfit/mounfit/ios-app/ios/App
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app/Info.plist --temp-dir-path /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/App.build/Release-iphoneos/App.build/ssu --bundle-id br.com.mounfit.app --product-path /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app --extracted-metadata-path /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app/Metadata.appintents --deployment-postprocessing --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/App.build/Release-iphoneos/App.build/App.DependencyMetadataFileList --archive-ssu-assets
+2026-12-17 18:38:23.327 appintentsnltrainingprocessor[8934:28430] Parsing options for appintentsnltrainingprocessor
+2026-12-17 18:38:23.329 appintentsnltrainingprocessor[8934:28430] No AppShortcuts found - Skipping.
+
+Strip /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app/App (in target 'App' from project 'App')
+    cd /Users/runner/work/mounfit/mounfit/ios-app/ios/App
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -D /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app/App
+
+SetOwnerAndGroup runner:staff /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/mounfit/mounfit/ios-app/ios/App
+    /usr/sbin/chown -RH runner:staff /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app
+
+SetMode u+w,go-w,a+rX /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/mounfit/mounfit/ios-app/ios/App
+    /bin/chmod -RH u+w,go-w,a+rX /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app
+
+CodeSign /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/mounfit/mounfit/ios-app/ios/App
+    
+    Signing Identity:     "Apple Distribution: Paulo Henrique Casco de Moraes (GBP4LT2244)"
+    Provisioning Profile: "MounFit CI AppStore"
+                          (58cb6906-7336-41c9-bd4f-2b56c9be0ef6)
+    
+    /usr/bin/codesign --force --sign 27E41C1A1524A42ACD5ECC4E29175B36F6CB6172 --keychain /Users/runner/work/mounfit/mounfit/ios-app/build/sign/ci.keychain-db --entitlements /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/App.build/Release-iphoneos/App.build/App.app.xcent --generate-entitlement-der /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app
+
+RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/mounfit/mounfit/ios-app/ios/App
+    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app
+
+Validate /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/mounfit/mounfit/ios-app/ios/App
+    builtin-validationUtility /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app -validate-for-store -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app (in target 'App' from project 'App')
+    cd /Users/runner/work/mounfit/mounfit/ios-app/ios/App
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/App-dwegvbpeqaefvpdqnknyvrbeiqyb/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app
+
+** ARCHIVE SUCCEEDED **
+
+2026-12-17 18:38:26.864 xcodebuild[8950:28488] [MT] IDEDistribution: -[IDEDistributionLogging _createLoggingBundleAtPath:]: Created bundle at path "/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/App_2026-12-17_18-38-26.860.xcdistributionlogs".
+2026-12-17 18:38:40.464 xcodebuild[8950:28488] Starting upload
+2026-12-17 18:38:41.443 xcodebuild[8950:28556] Progress 0%: Making copy of ‘App.ipa’…
+2026-12-17 18:38:41.446 xcodebuild[8950:28556] Progress 0%: Making copy of ‘App.ipa’…
+2026-12-17 18:38:41.451 xcodebuild[8950:28556] Progress 0%: Preparing to upload ‘App.ipa’…
+2026-12-17 18:38:41.461 xcodebuild[8950:28556] Progress 0%: Analyzing package…
+2026-12-17 18:38:53.645 xcodebuild[8950:28549] Progress 0%: Sending analysis to App Store Connect…
+2026-12-17 18:38:54.287 xcodebuild[8950:28549] Progress 0%: Waiting for App Store Connect analysis response…
+2026-12-17 18:38:58.272 xcodebuild[8950:28556] Progress 0%: Sending SPI analysis to App Store Connect…
+2026-12-17 18:38:59.009 xcodebuild[8950:28556] Progress 0%: Waiting for App Store Connect SPI analysis response…
+2026-12-17 18:39:11.360 xcodebuild[8950:28556] Progress 0%: Requesting upload instructions from App Store Connect…
+2026-12-17 18:39:11.738 xcodebuild[8950:28556] Progress 0%: Preparing file for upload to App Store Connect…
+2026-12-17 18:39:11.748 xcodebuild[8950:28556] Progress 0%: Preparing file for upload to App Store Connect…
+2026-12-17 18:39:11.750 xcodebuild[8950:28556] Progress 0%: Uploading to App Store Connect…
+2026-12-17 18:39:11.777 xcodebuild[8950:28556] Progress 100%: Uploading to App Store Connect…
+2026-12-17 18:39:11.778 xcodebuild[8950:28556] Progress 100%: Uploading to App Store Connect…
+2026-12-17 18:39:11.942 xcodebuild[8950:28556] Progress 100%: Completing upload…
+2026-12-17 18:39:13.548 xcodebuild[8950:28556] Progress 100%: Waiting for package to begin processing…
+2026-12-17 18:39:13.676 xcodebuild[8950:28556] Progress 100%: Uploaded package is processing.
+2026-12-17 18:39:13.683 xcodebuild[8950:28556] Progress 100%: Upload succeeded.
+warning: exportArchive App Store Connect Warning. SDK version issue. This app was built with the iOS 26.2 SDK. Starting April 2027, iOS and iPadOS apps must be built with the iOS 27 SDK or later, included in Xcode 27 or later, in order to be uploaded to App Store Connect or submitted for distribution.
+
+Uploaded App
+** EXPORT SUCCEEDED **
+
+OK ENVIADO
