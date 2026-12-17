@@ -11,5 +11,16 @@ group.new_reference('App.entitlements') unless group.files.any? { |x| x.path == 
 target.build_configurations.each do |c|
   c.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'App/App.entitlements'
 end
+if ENV['SIGN_PROFILE'] && !ENV['SIGN_PROFILE'].empty?
+  # Assinatura manual para a App Store (so no alvo do app; pacotes SPM ficam como estao)
+  target.build_configurations.each do |c|
+    c.build_settings['CODE_SIGN_STYLE'] = 'Manual'
+    c.build_settings['DEVELOPMENT_TEAM'] = ENV['TEAM_ID']
+    c.build_settings['CODE_SIGN_IDENTITY'] = 'Apple Distribution'
+    c.build_settings['CODE_SIGN_IDENTITY[sdk=iphoneos*]'] = 'Apple Distribution'
+    c.build_settings['PROVISIONING_PROFILE_SPECIFIER'] = ENV['SIGN_PROFILE']
+  end
+  puts "assinatura manual: #{ENV['SIGN_PROFILE']}"
+end
 proj.save
 puts 'nativo adicionado'
