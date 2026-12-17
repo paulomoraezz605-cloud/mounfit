@@ -970,6 +970,32 @@ const STORE_MODE=(()=>{
   }catch(e){return '';}
 })();
 
+// iPhone: link de compra externa so onde a Apple permite (loja do Brasil, iOS 26.5+),
+// sempre passando pelo aviso oficial da Apple (plugin nativo ExternalPurchase).
+const ExtPurchase=STORE_MODE==='ios'?nativePlugin('ExternalPurchase'):null;
+let IOS_LINK_OK=false, lastPaywall=null;
+function canSell(){return !STORE_MODE||(STORE_MODE==='ios'&&IOS_LINK_OK);}
+if(ExtPurchase){
+  ExtPurchase.isEligible().then(r=>{
+    IOS_LINK_OK=!!(r&&r.eligible);
+    if(IOS_LINK_OK){renderTrialBar();if(lastPaywall&&paywallOpen())showPaywall(...lastPaywall);}
+  }).catch(()=>{});
+}
+async function iosBuy(){
+  if(!ExtPurchase)return;
+  try{
+    const url=await loadCheckoutUrl();
+    if(!url)return;
+    const r=await ExtPurchase.open({url});
+    if(r&&r.opened){
+      payStarted();
+      const t=r.tokens||{};
+      const rows=Object.keys(t).filter(k=>t[k]).map(k=>({token_type:k,token:t[k],email:currentUser?currentUser.email:null}));
+      if(rows.length&&sb)sb.from('external_purchase_tokens').insert(rows).then(()=>{},()=>{});
+    }
+  }catch(e){toast('Não foi possível abrir o pagamento agora.');}
+}
+
 let currentUser=null, authMode='login', recovering=false, accessRow=null;
 // Le o retorno dos links de e-mail antes do cliente Supabase limpar o endereco.
 const urlHash=new URLSearchParams(location.hash.replace(/^#/,''));
@@ -1108,7 +1134,7 @@ function renderTrialBar(){
   if(hasAccess(accessRow)||!trialActive(trialRow)){el.innerHTML='';return;}
   const d=trialDaysLeft(trialRow);
   const txt=d<=1?'Último dia do seu teste grátis':`Teste grátis: faltam ${d} dias`;
-  const link=STORE_MODE?'':`<a href="${CHECKOUT_URL}" target="_blank" rel="noopener" onclick="payStarted()">Assinar</a>`;
+  const link=!canSell()?'':(STORE_MODE==='ios'?`<a href="#" onclick="event.preventDefault();iosBuy()">Assinar</a>`:`<a href="${CHECKOUT_URL}" target="_blank" rel="noopener" onclick="payStarted()">Assinar</a>`);
   el.innerHTML=`<div class="trial-bar"><span>⏳ ${txt}</span>${link}</div>`;
 }
 
@@ -1147,31 +1173,40 @@ async function _afterLogin(){
 }
 
 function showPaywall(row,offline,trial){
+  lastPaywall=[row,offline,trial];
+  const SELL=canSell();
   document.getElementById('pw-email').textContent=currentUser?currentUser.email:'';
   const canTrial=!trial&&!row&&!offline;
   let title='Comece agora';
-  let desc=STORE_MODE?'Experimente o MounFit grátis por '+TRIAL_DAYS+' dias.':'Experimente grátis por '+TRIAL_DAYS+' dias ou assine agora.';
+  let desc=!SELL?'Experimente o MounFit grátis por '+TRIAL_DAYS+' dias.':'Experimente grátis por '+TRIAL_DAYS+' dias ou assine agora.';
   if(offline&&!row&&!trial){title='Sem conexão';desc='Conecte-se à internet para começarmos.';}
   else if(row&&row.status==='revoked'){title='Acesso encerrado';desc='O pagamento desta assinatura foi estornado.';}
-  else if(row){title='Sua assinatura venceu';desc=STORE_MODE?'Seus registros continuam salvos neste aparelho.':'Renove para continuar usando o MounFit. Seus registros continuam salvos neste aparelho.';}
-  else if(trial){title='Seu teste grátis terminou';desc=STORE_MODE?'Seus registros continuam salvos neste aparelho.':'Assine para continuar usando o MounFit. Seus registros continuam salvos neste aparelho.';}
+  else if(row){title='Sua assinatura venceu';desc=!SELL?'Seus registros continuam salvos neste aparelho.':'Renove para continuar usando o MounFit. Seus registros continuam salvos neste aparelho.';}
+  else if(trial){title='Seu teste grátis terminou';desc=!SELL?'Seus registros continuam salvos neste aparelho.':'Assine para continuar usando o MounFit. Seus registros continuam salvos neste aparelho.';}
   document.getElementById('pw-title').textContent=title;
   document.getElementById('pw-desc').textContent=desc;
   document.getElementById('pw-trial').style.display=canTrial?'block':'none';
   document.getElementById('pw-offer-title').textContent=canTrial?TRIAL_DAYS+' dias grátis, depois R$ 29,90/mês':'MounFit · R$ 29,90/mês';
   const buy=document.getElementById('pw-buy');
   const hint=document.getElementById('pw-hint');
-  if(STORE_MODE){
+  if(!SELL){
     buy.style.display='none';
     document.getElementById('pw-offer').style.display=canTrial?'block':'none';
     if(canTrial)document.getElementById('pw-offer-title').textContent=TRIAL_DAYS+' dias grátis';
     hint.textContent=canTrial?'Já é assinante? Entre com o mesmo e-mail da sua assinatura.':'Este app é para assinantes do MounFit. Entre com o mesmo e-mail da sua assinatura. Se você acabou de assinar, a liberação é automática em poucos segundos.';
   }else{
     document.getElementById('pw-offer').style.display='block';
-    buy.href=CHECKOUT_URL;
     buy.style.display=offline&&!row&&!trial?'none':'block';
-    hint.textContent='Pague com o mesmo e-mail desta conta ('+(currentUser?currentUser.email:'')+'). Assim que o pagamento for aprovado, o app libera sozinho, em poucos segundos.';
-    loadCheckoutUrl().then(u=>{if(u)buy.href=u;});
+    if(STORE_MODE==='ios'){
+      buy.href='#';buy.removeAttribute('target');
+      buy.onclick=e=>{e.preventDefault();iosBuy();};
+      hint.textContent='O pagamento é feito fora da App Store, no site da Cakto. Use o mesmo e-mail desta conta ('+(currentUser?currentUser.email:'')+'). Ao voltar para o app, ele libera sozinho em poucos segundos.';
+    }else{
+      buy.href=CHECKOUT_URL;
+      buy.onclick=()=>payStarted();
+      hint.textContent='Pague com o mesmo e-mail desta conta ('+(currentUser?currentUser.email:'')+'). Assim que o pagamento for aprovado, o app libera sozinho, em poucos segundos.';
+      loadCheckoutUrl().then(u=>{if(u)buy.href=u;});
+    }
   }
   gateMsg('pw-msg','');
   showGate('gate-paywall');
