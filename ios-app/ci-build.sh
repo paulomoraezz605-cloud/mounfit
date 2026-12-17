@@ -23,8 +23,19 @@ echo "== Partes nativas (link de compra externa no Brasil) =="
 cp native/ExternalPurchasePlugin.swift native/MainViewController.swift native/App.entitlements ios/App/App/
 gem list -i xcodeproj >/dev/null 2>&1 || sudo gem install xcodeproj --no-document
 ruby native/add_native.rb
-sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="MainViewController" customModule="App" customModuleProvider="target"/' ios/App/App/Base.lproj/Main.storyboard
-grep -q MainViewController ios/App/App/Base.lproj/Main.storyboard || { echo "ERRO: storyboard nao foi ajustado"; exit 1; }
+# A tela principal do Capacitor pode vir de um storyboard ou de codigo Swift, conforme a versao.
+echo "-- onde a tela principal e criada:"; grep -rln "CAPBridgeViewController" ios/App/App --include=*.storyboard --include=*.swift --include=*.plist | grep -v MainViewController.swift || true
+for f in $(grep -rl 'customClass="CAPBridgeViewController"' ios/App/App --include=*.storyboard 2>/dev/null); do
+  sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="MainViewController" customModule="App" customModuleProvider="target"/' "$f"; echo "ajustado: $f"
+done
+for f in $(grep -rl "CAPBridgeViewController" ios/App/App --include=*.swift 2>/dev/null | grep -v MainViewController.swift); do
+  sed -i '' 's/CAPBridgeViewController()/MainViewController()/g; s/: CAPBridgeViewController {/: MainViewController {/g' "$f"; echo "ajustado: $f"; grep -n "ViewController" "$f" || true
+done
+if ! grep -rq "MainViewController" ios/App/App --include=*.storyboard --include=*.swift --exclude=MainViewController.swift; then
+  echo "ERRO: nao achei onde trocar a tela principal. Arquivos do projeto:"; find ios/App/App -maxdepth 2 | head -50
+  for f in $(find ios/App/App -maxdepth 2 -name "*.swift" -o -maxdepth 2 -name "*.storyboard"); do echo "== $f"; head -60 "$f"; done
+  exit 1
+fi
 
 npx capacitor-assets generate --ios --iconBackgroundColor '#7c3aed' --splashBackgroundColor '#7c3aed' --splashBackgroundColorDark '#7c3aed'
 
