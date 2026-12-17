@@ -53,6 +53,11 @@ ol li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;heigh
 .price small{font-size:.85rem;font-weight:600;color:var(--mute)}
 .sub .buy{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .sub .btn{width:auto;margin:0;padding:14px 26px}
+.store{background:#111;color:#fff}
+.store:hover{background:#000}
+.store small{display:block;font-size:.68rem;font-weight:500;opacity:.8;line-height:1}
+.store b{display:block;font-size:1.05rem;line-height:1.15}
+.store .txt{text-align:left}
 .copy{display:flex;gap:8px;margin-top:10px}
 .copy input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.85rem;color:var(--mute);background:#fff}
 .copy button{border:0;background:var(--pl);color:var(--pd);font-weight:700;border-radius:10px;padding:0 14px;cursor:pointer;font-family:inherit}
@@ -76,17 +81,21 @@ footer a{color:var(--pd)}
         <div class="os and"><svg width="26" height="26" viewBox="0 0 24 24" fill="#3ddc84" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22a11.4 11.4 0 0 0-9.84 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg></div>
         <div><h2>Android</h2><p>Samsung, Motorola, Xiaomi e outros</p></div>
       </div>
-      <a class="btn p" href="MounFit.apk" download="MounFit.apk">
+      <a class="btn store" id="play-btn" href="https://play.google.com/store/apps/details?id=br.com.mounfit.app" target="_blank" rel="noopener" hidden>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M4 2.5v19l10-9.5z" opacity=".95"/><path fill="#fff" d="M14 12l3.2 3.1 3.6-2a1.2 1.2 0 0 0 0-2.2l-3.6-2z" opacity=".75"/></svg>
+        <span class="txt"><small>Disponível no</small><b>Google Play</b></span>
+      </a>
+      <a class="btn p" id="apk-btn" href="MounFit.apk" download="MounFit.apk">
         <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
         Baixar para Android
       </a>
-      <p class="small">MounFit.apk · 1,1 MB · versão 1.0</p>
-      <ol>
+      <p class="small" id="apk-info">MounFit.apk · 1,1 MB · versão 1.0</p>
+      <ol id="apk-steps">
         <li>Toque em <b>Baixar para Android</b> e depois em <b>Abrir</b> quando o download terminar.</li>
         <li>Se aparecer o aviso de segurança, toque em <b>Configurações</b> e ative <b>Permitir desta fonte</b>. É o aviso padrão para apps baixados fora da Play Store.</li>
         <li>Toque em <b>Instalar</b>. O ícone do MounFit aparece na sua tela inicial.</li>
       </ol>
-      <p class="note">Em breve também na Google Play.</p>
+      <p class="note" id="play-soon">Em breve também na Google Play.</p>
     </section>
 
     <section class="card" id="card-ios">
@@ -95,18 +104,23 @@ footer a{color:var(--pd)}
         <div class="os ios"><svg width="24" height="24" viewBox="0 0 24 24" fill="#1e1b2e" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.45a4.22 4.22 0 0 0-3.32-1.8c-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79a4.43 4.43 0 0 0-3.74 2.27c-1.6 2.77-.41 6.87 1.15 9.12.76 1.1 1.67 2.33 2.86 2.29 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.22a9.8 9.8 0 0 0 1.25-2.58 3.98 3.98 0 0 1-2.39-3.65zM14.1 5.86A4 4 0 0 0 15.03 3a4.1 4.1 0 0 0-2.67 1.38 3.83 3.83 0 0 0-.95 2.78 3.4 3.4 0 0 0 2.69-1.3z"/></svg></div>
         <div><h2>iPhone</h2><p>Instala direto pelo Safari</p></div>
       </div>
+      <a class="btn store" id="appstore-btn" href="https://apps.apple.com/br/app/id6848446487" target="_blank" rel="noopener" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.45a4.22 4.22 0 0 0-3.32-1.8c-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79a4.43 4.43 0 0 0-3.74 2.27c-1.6 2.77-.41 6.87 1.15 9.12.76 1.1 1.67 2.33 2.86 2.29 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.22a9.8 9.8 0 0 0 1.25-2.58 3.98 3.98 0 0 1-2.39-3.65zM14.1 5.86A4 4 0 0 0 15.03 3a4.1 4.1 0 0 0-2.67 1.38 3.83 3.83 0 0 0-.95 2.78 3.4 3.4 0 0 0 2.69-1.3z"/></svg>
+        <span class="txt"><small>Baixar na</small><b>App Store</b></span>
+      </a>
       <a class="btn p" id="ios-open" href="./">
         <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L7 8m5-5l5 5M5 13v7h14v-7"/></svg>
         Abrir o MounFit no Safari
       </a>
-      <p class="small">Não ocupa espaço como um app comum</p>
-      <ol>
+      <p class="small" id="ios-info">Não ocupa espaço como um app comum</p>
+      <ol id="ios-steps">
         <li>Abra esta página no <b>Safari</b> e toque em <b>Abrir o MounFit no Safari</b>.</li>
         <li>Toque no botão <b>Compartilhar</b> <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="ícone de compartilhar"><path d="M12 15V3m0 0L7 8m5-5l5 5M5 13v7h14v-7"/></svg> na barra de baixo.</li>
         <li>Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</li>
         <li>Abra o MounFit pelo ícone na tela inicial. É por ele que os lembretes funcionam.</li>
       </ol>
       <p class="note" id="ios-safari-note" hidden>Você está em outro navegador. Copie o endereço e cole no Safari:</p>
+      <p class="note" id="ios-soon">Em breve também na App Store.</p>
       <div class="copy" id="ios-copy" hidden><input id="ios-url" readonly aria-label="Endereço do MounFit"><button type="button" onclick="copyUrl()">Copiar</button></div>
     </section>
   </div>
@@ -146,6 +160,26 @@ footer a{color:var(--pd)}
     }
   }
 })();
+// Botões das lojas: aparecem quando lojas.json marcar a loja como publicada
+fetch('lojas.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(l){
+  if(l.play){
+    document.getElementById('play-btn').hidden=false;
+    var apk=document.getElementById('apk-btn');apk.classList.remove('p');apk.classList.add('s');
+    apk.lastChild.textContent=' Ou baixe o arquivo .apk';
+    document.getElementById('apk-steps').hidden=true;
+    document.getElementById('play-soon').hidden=true;
+    document.querySelector('#card-android .head p').textContent='Instale pela Google Play';
+  }
+  if(l.appstore){
+    document.getElementById('appstore-btn').hidden=false;
+    var o=document.getElementById('ios-open');o.classList.remove('p');o.classList.add('s');
+    o.lastChild.textContent=' Ou use pelo Safari';
+    document.getElementById('ios-steps').hidden=true;
+    document.getElementById('ios-info').hidden=true;
+    document.getElementById('ios-soon').hidden=true;
+    document.querySelector('#card-ios .head p').textContent='Instale pela App Store';
+  }
+}).catch(function(){});
 function copyUrl(){
   var el=document.getElementById('ios-url');
   el.select();
