@@ -19,6 +19,13 @@ cp ../index.html ../supabase.js ../icon-192.png ../icon-512.png ../apple-touch-i
 
 echo "== Projeto iOS =="
 npx cap add ios --packagemanager SPM
+echo "== Partes nativas (link de compra externa no Brasil) =="
+cp native/ExternalPurchasePlugin.swift native/MainViewController.swift native/App.entitlements ios/App/App/
+gem list -i xcodeproj >/dev/null 2>&1 || sudo gem install xcodeproj --no-document
+ruby native/add_native.rb
+sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="MainViewController" customModule="App" customModuleProvider="target"/' ios/App/App/Base.lproj/Main.storyboard
+grep -q MainViewController ios/App/App/Base.lproj/Main.storyboard || { echo "ERRO: storyboard nao foi ajustado"; exit 1; }
+
 npx capacitor-assets generate --ios --iconBackgroundColor '#7c3aed' --splashBackgroundColor '#7c3aed' --splashBackgroundColorDark '#7c3aed'
 
 PL=ios/App/App/Info.plist
@@ -28,6 +35,8 @@ pb "Add :NSCameraUsageDescription string \"O MounFit usa a câmera para fotograf
 pb "Add :NSPhotoLibraryUsageDescription string \"O MounFit abre as suas fotos para você escolher a foto do prato ou a sua foto de perfil.\""
 pb "Add :NSLocationWhenInUseUsageDescription string \"O MounFit usa a sua localização durante caminhadas e corridas para medir a distância e o percurso. A localização fica só no seu aparelho.\""
 pb "Add :ITSAppUsesNonExemptEncryption bool false"
+pb "Add :SKExternalPurchaseCustomLinkRegions array"
+pb "Add :SKExternalPurchaseCustomLinkRegions:0 string br"
 pb "Set :UIRequiredDeviceCapabilities:0 arm64"
 pb "Delete :UISupportedInterfaceOrientations"
 pb "Add :UISupportedInterfaceOrientations array"
@@ -38,6 +47,36 @@ sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/g' ios/
 VER=$(node -p "require('./package.json').version")
 sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $VER;/g; s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = ${BUILD_NUMBER:-1};/g" ios/App/App.xcodeproj/project.pbxproj
 npx cap sync ios
+
+if [ -n "${ASC_KEY_P8:-}" ]; then
+  echo "== Gerar e enviar para o App Store Connect (TestFlight) =="
+  mkdir -p ~/private_keys
+  KEYF=~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+  printf '%s\n' "$ASC_KEY_P8" > "$KEYF"
+  AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEYF" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+  xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+    -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
+    DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic "${AUTH[@]}" archive | tail -40
+  cat > build/ExportOptions.plist <<PL
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>method</key><string>app-store-connect</string>
+<key>destination</key><string>upload</string>
+<key>teamID</key><string>$TEAM_ID</string>
+<key>signingStyle</key><string>automatic</string>
+<key>uploadSymbols</key><true/>
+<key>manageAppVersionAndBuildNumber</key><false/>
+</dict></plist>
+PL
+  xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/ExportOptions.plist \
+    -exportPath build/export "${AUTH[@]}" | tail -40
+  rm -f "$KEYF"
+  mkdir -p shots && echo "enviado build ${BUILD_NUMBER:-?}" > shots/upload.txt
+  codesign -d --entitlements :- build/App.xcarchive/Products/Applications/App.app > shots/entitlements.txt 2>&1 || true
+  echo "OK ENVIADO"
+  exit 0
+fi
 
 echo "== Compilar para o simulador =="
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
