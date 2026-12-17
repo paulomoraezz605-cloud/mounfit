@@ -61,13 +61,38 @@ npx cap sync ios
 
 if [ -n "${ASC_KEY_P8:-}" ]; then
   echo "== Gerar e enviar para o App Store Connect (TestFlight) =="
-  mkdir -p ~/private_keys
+  mkdir -p ~/private_keys build/sign
   KEYF=~/private_keys/AuthKey_${ASC_KEY_ID}.p8
   printf '%s\n' "$ASC_KEY_P8" > "$KEYF"
-  AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEYF" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+  AUTH=(-authenticationKeyPath "$KEYF" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+  PROFILE_NAME="MounFit CI AppStore"
+
+  echo "-- certificado e perfil de distribuicao (API da Apple)"
+  python3 -m pip install --quiet --break-system-packages pyjwt cryptography 2>/dev/null || python3 -m pip install --quiet pyjwt cryptography
+  ASC_KEY_PATH="$KEYF" PROFILE_NAME="$PROFILE_NAME" SIGN_DIR=build/sign python3 native/asc_sign.txt
+  UUID=$(cat build/sign/profile_uuid.txt)
+
+  echo "-- chaveiro temporario"
+  KC="$PWD/build/sign/ci.keychain-db"; KCP="mf$RANDOM$RANDOM"
+  security create-keychain -p "$KCP" "$KC"
+  security set-keychain-settings -lut 3600 "$KC"
+  security unlock-keychain -p "$KCP" "$KC"
+  security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+  curl -fsSL -o build/sign/wwdr.cer https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer || true
+  [ -s build/sign/wwdr.cer ] && security import build/sign/wwdr.cer -k "$KC" -T /usr/bin/codesign || true
+  openssl x509 -inform DER -in build/sign/dist.cer -out build/sign/dist.pem
+  openssl pkcs12 -export -inkey build/sign/dist.key -in build/sign/dist.pem -out build/sign/dist.p12 -passout pass:"$KCP" -name "MounFit CI"
+  security import build/sign/dist.p12 -k "$KC" -P "$KCP" -T /usr/bin/codesign -T /usr/bin/security
+  security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCP" "$KC" >/dev/null
+  security find-identity -v -p codesigning "$KC"
+  for d in ~/Library/MobileDevice/Provisioning\ Profiles ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles; do
+    mkdir -p "$d"; cp build/sign/profile.mobileprovision "$d/$UUID.mobileprovision"
+  done
+  SIGN_PROFILE="$PROFILE_NAME" TEAM_ID="$TEAM_ID" ruby native/add_native.rb
+
   xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
     -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
-    DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic "${AUTH[@]}" archive | tail -40
+    OTHER_CODE_SIGN_FLAGS="--keychain $KC" archive | tail -40
   cat > build/ExportOptions.plist <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -75,14 +100,17 @@ if [ -n "${ASC_KEY_P8:-}" ]; then
 <key>method</key><string>app-store-connect</string>
 <key>destination</key><string>upload</string>
 <key>teamID</key><string>$TEAM_ID</string>
-<key>signingStyle</key><string>automatic</string>
+<key>signingStyle</key><string>manual</string>
+<key>signingCertificate</key><string>Apple Distribution</string>
+<key>provisioningProfiles</key><dict><key>br.com.mounfit.app</key><string>$PROFILE_NAME</string></dict>
 <key>uploadSymbols</key><true/>
 <key>manageAppVersionAndBuildNumber</key><false/>
 </dict></plist>
 PL
   xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/ExportOptions.plist \
     -exportPath build/export "${AUTH[@]}" | tail -40
-  rm -f "$KEYF"
+  rm -f "$KEYF" build/sign/dist.key build/sign/dist.p12
+  security delete-keychain "$KC" || true
   mkdir -p shots && echo "enviado build ${BUILD_NUMBER:-?}" > shots/upload.txt
   codesign -d --entitlements :- build/App.xcarchive/Products/Applications/App.app > shots/entitlements.txt 2>&1 || true
   echo "OK ENVIADO"
