@@ -1,0 +1,51 @@
+name: App Android (Play Store)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Compilar o pacote .aab (sem assinatura)
+        run: |
+          mkdir -p /tmp/proj
+          tar -xzf android-app/projeto.tar.gz -C /tmp/proj
+          cd /tmp/proj/android-app
+          export VERSION_CODE=$((GITHUB_RUN_NUMBER + 1))
+          export VERSION_NAME="1.1.$GITHUB_RUN_NUMBER"
+          echo "versionCode=$VERSION_CODE versionName=$VERSION_NAME"
+          gradle bundleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/log.txt
+          exit ${PIPESTATUS[0]}
+      - name: Publicar o pacote no ramo android-build
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cd /tmp/out
+          cp /tmp/proj/android-app/app/build/outputs/bundle/release/*.aab ./mounfit-unsigned.aab 2>/dev/null || true
+          tail -200 /tmp/log.txt > log.txt 2>/dev/null || true
+          echo "${{ job.status }} run ${{ github.run_number }} versionCode $((GITHUB_RUN_NUMBER + 1))" > status.txt
+          git init -q -b android-build
+          git config user.email "actions@github.com"; git config user.name "github-actions"
+          git add -A && git commit -qm "Pacote Android (run ${{ github.run_number }})"
+          for i in 1 2 3 4 5 6; do
+            git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" android-build && exit 0
+            echo "tentativa $i falhou"; sleep 20
+          done
+          exit 1
