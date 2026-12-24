@@ -19,9 +19,20 @@ cp ../index.html ../supabase.js ../icon-192.png ../icon-512.png ../apple-touch-i
 
 echo "== Projeto iOS =="
 npx cap add ios --packagemanager SPM
-echo "== Ajustes do projeto =="
+echo "== Partes nativas (assinatura pela Apple, StoreKit 2) =="
+cp native/AppleIAPPlugin.swift native/MainViewController.swift ios/App/App/
 gem list -i xcodeproj >/dev/null 2>&1 || sudo gem install xcodeproj --no-document
-# (O app de iPhone nao tem compra: sem plugin nem permissao de link de compra externa.)
+ruby native/add_native.rb
+# A tela principal do Capacitor pode vir de um storyboard ou de codigo Swift, conforme a versao.
+for f in $(grep -rl 'customClass="CAPBridgeViewController"' ios/App/App --include=*.storyboard 2>/dev/null); do
+  sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="MainViewController" customModule="App" customModuleProvider="target"/' "$f"; echo "ajustado: $f"
+done
+for f in $(grep -rl "CAPBridgeViewController" ios/App/App --include=*.swift 2>/dev/null | grep -v MainViewController.swift); do
+  sed -i '' 's/CAPBridgeViewController()/MainViewController()/g; s/: CAPBridgeViewController {/: MainViewController {/g' "$f"; echo "ajustado: $f"
+done
+if ! grep -rq "MainViewController" ios/App/App --include=*.storyboard --include=*.swift --exclude=MainViewController.swift; then
+  echo "ERRO: nao achei onde trocar a tela principal."; exit 1
+fi
 
 npx capacitor-assets generate --ios --iconBackgroundColor '#7c3aed' --splashBackgroundColor '#7c3aed' --splashBackgroundColorDark '#7c3aed'
 
