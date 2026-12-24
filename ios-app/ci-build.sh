@@ -19,23 +19,9 @@ cp ../index.html ../supabase.js ../icon-192.png ../icon-512.png ../apple-touch-i
 
 echo "== Projeto iOS =="
 npx cap add ios --packagemanager SPM
-echo "== Partes nativas (link de compra externa no Brasil) =="
-cp native/ExternalPurchasePlugin.swift native/MainViewController.swift native/App.entitlements ios/App/App/
+echo "== Ajustes do projeto =="
 gem list -i xcodeproj >/dev/null 2>&1 || sudo gem install xcodeproj --no-document
-ruby native/add_native.rb
-# A tela principal do Capacitor pode vir de um storyboard ou de codigo Swift, conforme a versao.
-echo "-- onde a tela principal e criada:"; grep -rln "CAPBridgeViewController" ios/App/App --include=*.storyboard --include=*.swift --include=*.plist | grep -v MainViewController.swift || true
-for f in $(grep -rl 'customClass="CAPBridgeViewController"' ios/App/App --include=*.storyboard 2>/dev/null); do
-  sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="MainViewController" customModule="App" customModuleProvider="target"/' "$f"; echo "ajustado: $f"
-done
-for f in $(grep -rl "CAPBridgeViewController" ios/App/App --include=*.swift 2>/dev/null | grep -v MainViewController.swift); do
-  sed -i '' 's/CAPBridgeViewController()/MainViewController()/g; s/: CAPBridgeViewController {/: MainViewController {/g' "$f"; echo "ajustado: $f"; grep -n "ViewController" "$f" || true
-done
-if ! grep -rq "MainViewController" ios/App/App --include=*.storyboard --include=*.swift --exclude=MainViewController.swift; then
-  echo "ERRO: nao achei onde trocar a tela principal. Arquivos do projeto:"; find ios/App/App -maxdepth 2 | head -50
-  for f in $(find ios/App/App -maxdepth 2 -name "*.swift" -o -maxdepth 2 -name "*.storyboard"); do echo "== $f"; head -60 "$f"; done
-  exit 1
-fi
+# (O app de iPhone nao tem compra: sem plugin nem permissao de link de compra externa.)
 
 npx capacitor-assets generate --ios --iconBackgroundColor '#7c3aed' --splashBackgroundColor '#7c3aed' --splashBackgroundColorDark '#7c3aed'
 
@@ -46,8 +32,6 @@ pb "Add :NSCameraUsageDescription string \"O MounFit usa a câmera para fotograf
 pb "Add :NSPhotoLibraryUsageDescription string \"O MounFit abre as suas fotos para você escolher a foto do prato ou a sua foto de perfil.\""
 pb "Add :NSLocationWhenInUseUsageDescription string \"O MounFit usa a sua localização durante caminhadas e corridas para medir a distância e o percurso. A localização fica só no seu aparelho.\""
 pb "Add :ITSAppUsesNonExemptEncryption bool false"
-pb "Add :SKExternalPurchaseCustomLinkRegions array"
-pb "Add :SKExternalPurchaseCustomLinkRegions:0 string br"
 pb "Set :UIRequiredDeviceCapabilities:0 arm64"
 pb "Delete :UISupportedInterfaceOrientations"
 pb "Add :UISupportedInterfaceOrientations array"
@@ -57,6 +41,20 @@ pb "Delete :UISupportedInterfaceOrientations~ipad" || true
 sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/g' ios/App/App.xcodeproj/project.pbxproj
 VER=$(node -p "require('./package.json').version")
 sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $VER;/g; s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = ${BUILD_NUMBER:-1};/g" ios/App/App.xcodeproj/project.pbxproj
+if [ -z "${ASC_KEY_P8:-}" ]; then
+  echo "== Modo teste: roteiro automatico so no simulador (nao vai para a loja) =="
+  cat >> www/index.html <<'JS'
+<script>
+(function(){const at=(t,f)=>setTimeout(()=>{try{f()}catch(e){console.log('TESTE',e)}},t*1000);
+at(12,()=>initApp());
+at(24,()=>{const v={'ob-name':'Ana','ob-age':'40','ob-weight':'85','ob-height':'165'};for(const k in v)document.getElementById(k).value=v[k];document.getElementById('ob-gender').value='F';obValidateProfile();});
+at(36,()=>obNext(4));
+at(48,()=>obFinish());
+at(60,()=>showPaywall(null,false,{ends_at:'2020-01-01'}));
+})();
+</script>
+JS
+fi
 npx cap sync ios
 
 if [ -n "${ASC_KEY_P8:-}" ]; then
@@ -136,8 +134,11 @@ xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --ba
 APP=$(find build/Build/Products -name App.app -path '*iphonesimulator*' | head -1)
 xcrun simctl install "$UDID" "$APP"
 xcrun simctl launch "$UDID" br.com.mounfit.app
-sleep 15
-xcrun simctl io "$UDID" screenshot shots/01-abertura.png
+n=0
+for nome in 01-login 02-boas-vindas 03-metas 04-mounjaro 05-inicio 06-sem-assinatura; do
+  sleep $([ $n -eq 0 ] && echo 8 || echo 12); n=$((n+1))
+  xcrun simctl io "$UDID" screenshot "shots/$nome.png"
+done
 xcrun simctl list devices | grep "$UDID" > shots/aparelho.txt
 xcodebuild -version > shots/xcode.txt
 echo "OK"
