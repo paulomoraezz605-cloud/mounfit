@@ -2,6 +2,12 @@ name: App iPhone
 
 on:
   workflow_dispatch:
+    inputs:
+      modo:
+        description: 'teste (simulador) ou enviar (App Store)'
+        type: choice
+        options: [teste, enviar]
+        default: teste
   push:
     branches: [main]
     paths:
@@ -26,7 +32,7 @@ jobs:
           TEAM_ID: GBP4LT2244
           ASC_KEY_ID: C22833U2Y4
           ASC_ISSUER_ID: d53742e3-27c8-4a11-9bd3-7ed3fd8990a8
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_P8: ${{ inputs.modo == 'enviar' && secrets.ASC_KEY_P8 || '' }}
         run: bash ios-app/ci-build.sh 2>&1 | tee ios-app/shots-log.txt; exit ${PIPESTATUS[0]}
       - name: Publicar fotos da tela no ramo ios-shots
         if: always()
