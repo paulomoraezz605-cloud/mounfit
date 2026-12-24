@@ -1,0 +1,3 @@
+Executable=/Users/runner/work/mounfit/mounfit/ios-app/build/App.xcarchive/Products/Applications/App.app/App
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>application-identifier</key><string>GBP4LT2244.br.com.mounfit.app</string><key>beta-reports-active</key><true/><key>com.apple.developer.team-identifier</key><string>GBP4LT2244</string><key>get-task-allow</key><false/></dict></plist>
