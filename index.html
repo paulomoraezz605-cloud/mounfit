@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#7c3aed">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,14 +30,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 h2{font-size:1.2rem;font-weight:700;}
 h3{font-size:1rem;font-weight:600;}
 #app{display:flex;flex-direction:column;height:100vh;}
-.screens{flex:1;overflow-y:auto;overflow-x:hidden;}
+.screens{flex:1;overflow-y:auto;overflow-x:hidden;padding-top:env(safe-area-inset-top);}
 .screen{min-height:calc(100vh - 64px);padding:16px 16px 80px;display:none;animation:fadeIn .2s ease;}
 .screen.active{display:block;}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 
 /* ONBOARDING */
-#screen-onboard{min-height:100vh;padding:40px 24px;flex-direction:column;background:linear-gradient(160deg,#7c3aed 0%,#5b21b6 100%);color:#fff;}
+#screen-onboard{position:fixed;top:0;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;z-index:60;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(40px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));flex-direction:column;background:linear-gradient(160deg,#7c3aed 0%,#5b21b6 100%);color:#fff;}
 #screen-onboard.active{display:flex;}
 .ob-step{display:none;flex-direction:column;flex:1;}
 .ob-step.active{display:flex;}
@@ -64,7 +64,7 @@ h3{font-size:1rem;font-weight:600;}
 .btn-s{width:100%;padding:13px;margin-top:10px;background:transparent;color:rgba(255,255,255,0.8);border:1.5px solid rgba(255,255,255,0.3);border-radius:var(--r16);font-size:.9rem;cursor:pointer;}
 
 /* LOGIN / ASSINATURA */
-.gate{min-height:100vh;padding:40px 24px;display:none;flex-direction:column;background:linear-gradient(160deg,#7c3aed 0%,#5b21b6 100%);color:#fff;overflow-y:auto;}
+.gate{position:fixed;top:0;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;z-index:60;-webkit-overflow-scrolling:touch;padding:calc(40px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));display:none;flex-direction:column;background:linear-gradient(160deg,#7c3aed 0%,#5b21b6 100%);color:#fff;overflow-y:auto;}
 .gate.active{display:flex;}
 .gate .fg{margin-bottom:14px;}
 .gate-msg{background:rgba(255,255,255,0.15);border-radius:12px;padding:12px 14px;font-size:.85rem;line-height:1.45;margin-bottom:14px;display:none;}
@@ -121,13 +121,13 @@ a.btn-p{display:block;text-align:center;text-decoration:none;}
 .meal-prot{background:var(--pl);color:var(--p);border-radius:8px;padding:4px 10px;font-size:.85rem;font-weight:700;}
 
 /* FAB */
-.fab{position:fixed;bottom:76px;right:20px;width:56px;height:56px;border-radius:50%;background:var(--p);color:#fff;border:none;font-size:1.5rem;cursor:pointer;box-shadow:0 4px 20px rgba(124,58,237,0.4);display:none;align-items:center;justify-content:center;z-index:100;transition:transform .2s;}
+.fab{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));right:20px;width:56px;height:56px;border-radius:50%;background:var(--p);color:#fff;border:none;font-size:1.5rem;cursor:pointer;box-shadow:0 4px 20px rgba(124,58,237,0.4);display:none;align-items:center;justify-content:center;z-index:100;transition:transform .2s;}
 .fab:active{transform:scale(.92);}
 
 /* MODAL */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:none;align-items:flex-end;}
 .modal-overlay.open{display:flex;}
-.modal{background:#fff;border-radius:24px 24px 0 0;padding:24px;width:100%;max-height:88vh;overflow-y:auto;animation:slideUp .25s ease;}
+.modal{background:#fff;border-radius:24px 24px 0 0;padding:24px 24px calc(24px + env(safe-area-inset-bottom));width:100%;max-height:88vh;overflow-y:auto;animation:slideUp .25s ease;}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
 .modal-handle{width:40px;height:4px;background:#e5e7eb;border-radius:2px;margin:0 auto 20px;}
 .modal-title{font-size:1.1rem;font-weight:700;margin-bottom:18px;}
@@ -228,7 +228,7 @@ a.btn-p{display:block;text-align:center;text-decoration:none;}
 .gps-start{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:700;font-size:.95rem;cursor:pointer;}
 #gps{position:fixed;inset:0;z-index:900;background:#0f172a;color:#fff;display:none;flex-direction:column;max-width:430px;margin:0 auto;}
 #gps.show{display:flex;}
-.gps-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px;}
+.gps-top{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 16px 6px;}
 .gps-type{font-weight:700;font-size:1rem;}
 .gps-sig{font-size:.75rem;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);}
 .gps-sig.ok{background:rgba(16,185,129,.25);color:#6ee7b7;}
@@ -291,7 +291,7 @@ a.btn-p{display:block;text-align:center;text-decoration:none;}
 .empty-txt{font-size:.9rem;}
 
 /* TOAST */
-#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);background:#1e1b4b;color:#fff;padding:11px 20px;border-radius:12px;font-size:.85rem;font-weight:600;z-index:1000;transition:transform .3s;white-space:nowrap;max-width:90%;text-align:center;}
+#toast{position:fixed;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-100px);background:#1e1b4b;color:#fff;padding:11px 20px;border-radius:12px;font-size:.85rem;font-weight:600;z-index:1000;transition:transform .3s;white-space:nowrap;max-width:90%;text-align:center;}
 #toast.show{transform:translateX(-50%) translateY(0);}
 
 /* UTILS */
@@ -970,11 +970,11 @@ const STORE_MODE=(()=>{
   }catch(e){return '';}
 })();
 
-// iPhone: link de compra externa so onde a Apple permite (loja do Brasil, iOS 26.5+),
-// sempre passando pelo aviso oficial da Apple (plugin nativo ExternalPurchase).
-const ExtPurchase=STORE_MODE==='ios'?nativePlugin('ExternalPurchase'):null;
+// iPhone: o app nao vende nada. Quem ja e assinante so entra com a conta
+// (a assinatura e feita no site). Por isso nenhum botao ou link de compra aparece.
+const ExtPurchase=null;
 let IOS_LINK_OK=false, lastPaywall=null;
-function canSell(){return !STORE_MODE||(STORE_MODE==='ios'&&IOS_LINK_OK);}
+function canSell(){return !STORE_MODE;}
 if(ExtPurchase){
   ExtPurchase.isEligible().then(r=>{
     IOS_LINK_OK=!!(r&&r.eligible);
