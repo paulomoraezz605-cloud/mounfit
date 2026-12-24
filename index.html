@@ -608,6 +608,8 @@ hr.div{border:none;border-top:1px solid var(--bdr);margin:14px 0;}
       <div>
         <div class="si"><div class="si-icon" style="background:var(--pl);">✉️</div><div style="flex:1"><div class="si-label">E-mail</div><div class="si-val" id="si-email">—</div></div></div>
         <div class="si"><div class="si-icon" style="background:var(--gl);">✅</div><div style="flex:1"><div class="si-label">Assinatura</div><div class="si-val" id="si-sub">—</div></div></div>
+        <div class="si" id="si-manage" style="display:none" onclick="iosManage()"><div class="si-icon" style="background:var(--pl);">🍎</div><div style="flex:1"><div class="si-label">Gerenciar assinatura da Apple</div><div class="si-val">Ver ou cancelar nos Ajustes do iPhone</div></div><span class="si-arr">›</span></div>
+        <div class="si" id="si-restore" style="display:none" onclick="iosRestore()"><div class="si-icon" style="background:var(--pl);">🔄</div><div style="flex:1"><div class="si-label">Restaurar compras</div><div class="si-val">Já assinou pela Apple? Toque aqui</div></div><span class="si-arr">›</span></div>
         <div class="si" onclick="doLogout()"><div class="si-icon" style="background:#fee2e2;">🚪</div><div style="flex:1"><div class="si-label" style="color:var(--r)">Sair da conta</div><div class="si-val">Seus dados continuam salvos neste aparelho</div></div><span class="si-arr">›</span></div>
       </div>
     </div>
@@ -970,31 +972,69 @@ const STORE_MODE=(()=>{
   }catch(e){return '';}
 })();
 
-// iPhone: o app nao vende nada. Quem ja e assinante so entra com a conta
-// (a assinatura e feita no site). Por isso nenhum botao ou link de compra aparece.
-const ExtPurchase=null;
-let IOS_LINK_OK=false, lastPaywall=null;
-function canSell(){return !STORE_MODE;}
-if(ExtPurchase){
-  ExtPurchase.isEligible().then(r=>{
-    IOS_LINK_OK=!!(r&&r.eligible);
-    if(IOS_LINK_OK){renderTrialBar();if(lastPaywall&&paywallOpen())showPaywall(...lastPaywall);}
+// iPhone: assinatura pela Apple (StoreKit 2, plugin nativo AppleIAP).
+// A compra leva o id da conta; o servidor (apple-iap) confirma com a Apple e libera.
+const IAP_PRODUCT='mounfit.assinatura.mensal';
+const AppleIAP=STORE_MODE==='ios'?nativePlugin('AppleIAP'):null;
+let lastPaywall=null, iapPrice='R$ 29,90', iapBusy=false;
+function canSell(){return !STORE_MODE||(STORE_MODE==='ios'&&!!AppleIAP);}
+if(AppleIAP){
+  AppleIAP.getProduct({id:IAP_PRODUCT}).then(p=>{
+    if(p&&p.displayPrice){iapPrice=p.displayPrice;if(lastPaywall&&paywallOpen())showPaywall(...lastPaywall);}
+  }).catch(()=>{});
+  try{AppleIAP.addListener('transaction',e=>{
+    if(e&&e.jws&&currentUser)iapSend(e.jws,'renovacao').then(()=>quickAccessCheck()).catch(()=>{});
+  });}catch(e){}
+}
+async function iapSend(jws,motivo){
+  const {data}=await sb.auth.getSession();
+  const tok=data&&data.session?data.session.access_token:'';
+  const r=await fetch(SUPABASE_URL+'/functions/v1/apple-iap',{method:'POST',
+    headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+tok},
+    body:JSON.stringify({jws,motivo})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+  return j;
+}
+function iapErr(e){const m=(e&&e.message)||'';return /outra conta/i.test(m)?m:'Não foi possível concluir com a Apple agora. Tente de novo.';}
+function setIapBusy(b){['pw-buy','pw-recheck'].forEach(id=>{const el=document.getElementById(id);if(el){el.style.opacity=b?'.6':'';el.style.pointerEvents=b?'none':'';}});}
+async function iosBuy(){
+  if(!AppleIAP||!currentUser||iapBusy)return;
+  iapBusy=true;setIapBusy(true);
+  try{
+    const r=await AppleIAP.purchase({id:IAP_PRODUCT,accountToken:currentUser.id});
+    if(!r||r.status==='cancelled')return;
+    if(r.status==='pending'){toast('Compra aguardando aprovação na Apple.');return;}
+    if(r.status!=='success'||!r.jws){toast('Não foi possível concluir a compra.');return;}
+    await iapSend(r.jws,'compra');
+    if(!(await quickAccessCheck()))await afterLogin();
+  }catch(e){toast(iapErr(e));}
+  finally{iapBusy=false;setIapBusy(false);}
+}
+async function iosRestore(){
+  if(!AppleIAP||!currentUser||iapBusy)return;
+  iapBusy=true;setIapBusy(true);
+  try{
+    const r=await AppleIAP.restore();
+    const list=(r&&r.jws)||[];
+    if(!list.length){toast('Nenhuma assinatura ativa nesta conta Apple.');return;}
+    for(const j of list)await iapSend(j,'restaurar');
+    if(!(await quickAccessCheck()))toast('Assinatura restaurada.');
+  }catch(e){toast(iapErr(e));}
+  finally{iapBusy=false;setIapBusy(false);}
+}
+// Quem ja assinou pela Apple (ex.: reinstalou o app) e liberado sem precisar tocar em nada.
+function iosSilentCheck(){
+  if(!AppleIAP||!currentUser)return;
+  AppleIAP.entitlements().then(async r=>{
+    const list=(r&&r.jws)||[];
+    if(!list.length)return;
+    for(const j of list){try{await iapSend(j,'restaurar');}catch(e){}}
+    quickAccessCheck();
   }).catch(()=>{});
 }
-async function iosBuy(){
-  if(!ExtPurchase)return;
-  try{
-    const url=await loadCheckoutUrl();
-    if(!url)return;
-    const r=await ExtPurchase.open({url});
-    if(r&&r.opened){
-      payStarted();
-      const t=r.tokens||{};
-      const rows=Object.keys(t).filter(k=>t[k]).map(k=>({token_type:k,token:t[k],email:currentUser?currentUser.email:null}));
-      if(rows.length&&sb)sb.from('external_purchase_tokens').insert(rows).then(()=>{},()=>{});
-    }
-  }catch(e){toast('Não foi possível abrir o pagamento agora.');}
-}
+function iosManage(){if(AppleIAP)AppleIAP.manage().catch(()=>{});}
+const IOS_TERMS='Assinatura mensal com renovação automática. A cobrança é feita na sua conta Apple quando você confirma a compra, e a assinatura renova sozinha todo mês, a menos que seja cancelada pelo menos 24 horas antes do fim do período. Gerencie ou cancele nos Ajustes do iPhone (seu nome › Assinaturas). <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" style="color:#fff">Termos de uso</a> · <a href="https://paulomoraezz605-cloud.github.io/mounfit/privacidade.html" style="color:#fff">Política de privacidade</a>';
 
 let currentUser=null, authMode='login', recovering=false, accessRow=null;
 // Le o retorno dos links de e-mail antes do cliente Supabase limpar o endereco.
@@ -1186,7 +1226,12 @@ function showPaywall(row,offline,trial){
   document.getElementById('pw-title').textContent=title;
   document.getElementById('pw-desc').textContent=desc;
   document.getElementById('pw-trial').style.display=canTrial?'block':'none';
-  document.getElementById('pw-offer-title').textContent=canTrial?TRIAL_DAYS+' dias grátis, depois R$ 29,90/mês':'MounFit · R$ 29,90/mês';
+  document.getElementById('pw-offer-title').textContent=STORE_MODE==='ios'
+    ?(canTrial?TRIAL_DAYS+' dias grátis para experimentar':'MounFit mensal · '+iapPrice+'/mês')
+    :(canTrial?TRIAL_DAYS+' dias grátis, depois R$ 29,90/mês':'MounFit · R$ 29,90/mês');
+  const rc=document.getElementById('pw-recheck');
+  if(STORE_MODE==='ios'){rc.textContent='Restaurar compras';rc.onclick=iosRestore;}
+  else{rc.textContent='Já assinei, verificar de novo';rc.onclick=recheckAccess;}
   const buy=document.getElementById('pw-buy');
   const hint=document.getElementById('pw-hint');
   if(!SELL){
@@ -1198,9 +1243,11 @@ function showPaywall(row,offline,trial){
     document.getElementById('pw-offer').style.display='block';
     buy.style.display=offline&&!row&&!trial?'none':'block';
     if(STORE_MODE==='ios'){
-      buy.href='#';buy.removeAttribute('target');
+      buy.href='#';buy.removeAttribute('target');buy.removeAttribute('rel');
+      buy.textContent='Assinar · '+iapPrice+'/mês';
       buy.onclick=e=>{e.preventDefault();iosBuy();};
-      hint.textContent='O pagamento é feito fora da App Store, no site da Cakto. Use o mesmo e-mail desta conta ('+(currentUser?currentUser.email:'')+'). Ao voltar para o app, ele libera sozinho em poucos segundos.';
+      hint.innerHTML=IOS_TERMS;
+      if(!offline)iosSilentCheck();
     }else{
       buy.href=CHECKOUT_URL;
       buy.onclick=()=>payStarted();
@@ -1843,6 +1890,7 @@ function renderSettings(){
     subTxt='Teste grátis · termina em '+new Date(trialRow.ends_at).toLocaleDateString('pt-BR');
   }
   document.getElementById('si-sub').textContent=subTxt;
+  ['si-manage','si-restore'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=AppleIAP?'flex':'none';});
   const perm=NATIVE?DB.g('notif_native','default'):('Notification' in window?Notification.permission:'denied');
   document.getElementById('si-notif').textContent=perm==='granted'?'✓ Ativadas':perm==='denied'?'Bloqueadas':'Toque para ativar';
   const mj=p.mounjaro;
